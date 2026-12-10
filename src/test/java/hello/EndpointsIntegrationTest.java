@@ -102,7 +102,7 @@ class EndpointsIntegrationTest {
     void stringOperation() throws Exception {
         mvc.perform(get("/topic/string/operation"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("java:javascript:spring")))
+                .andExpect(content().string(containsString("Then Sort Then Join java:javascript")))
                 .andExpect(content().string(containsString("[spring]")));
     }
 
