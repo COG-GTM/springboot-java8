@@ -37,7 +37,7 @@ public class Application implements CommandLineRunner {
             System.out.println(beanName);
         }
 
-        RestTemplate restTemplate =  new RestTemplate();
+        RestTemplate restTemplate = ctx.getBean(RestTemplate.class);
         try {
             Quote quote = restTemplate.getForObject("http://gturnquist-quoters.cfapps.io/api/random", Quote.class);
             log.info(String.valueOf(quote));
