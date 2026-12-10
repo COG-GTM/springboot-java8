@@ -76,7 +76,7 @@ GET /datetime
 
 ### Prerequisites
 
-1) Java sdk
+1) Java 17 SDK
 2) POSTMAN
 
 ### Installing
