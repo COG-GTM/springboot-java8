@@ -120,7 +120,7 @@ Build note: the pinned `maven-surefire-plugin`/`maven-failsafe-plugin` `2.22.2` 
 
 ## Applied on Boot 3.5 / JDK 21 (s3.2)
 
-- `05` (K5, d-trailing-slash): `configurePathMatch` sets `setUseTrailingSlashMatch(true)` (deprecated in 6.0, honoured in 6.2, removed in Spring 7), for every route and method. Spring 6.2 `UrlHandlerFilter` was tried first but runs before MVC's path cleanup, so `/shop-visits//` and `/shop-visits/;v=1` (200 on Boot 2.0) returned 404.
+- `05` (K5, d-trailing-slash): a `RequestMappingHandlerMapping` subclass (via `WebMvcRegistrations`) retries a lookup path ending in `/` without it when nothing matched, for every route and method. No deprecated API: `setUseTrailingSlashMatch` is deprecated in 6.0 and removed in Spring 7. Spring 6.2 `UrlHandlerFilter` was also rejected: it runs before MVC's path cleanup, so `/shop-visits//` and `/shop-visits/;v=1` (both 200 on Boot 2.0) returned 404.
 - `27`: a `DefaultErrorAttributes` subclass writes `No message available` when the error is `NoResourceFoundException`, as Boot 2.0's bare 404 did. Only applies while `message` is included.
 - `11`, `26`, `34`: Spring 6 wording, recorded with exact `from`/`to` in `parity/accepted-differences.json` (sign-off in s4.1; `34` still under d-case34-wording). Result: 32 identical, 3 accepted, 0 unexplained.
 

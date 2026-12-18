@@ -1,9 +1,12 @@
 package aero.shopvisit.config;
 
 import com.fasterxml.jackson.databind.util.StdDateFormat;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.autoconfigure.jackson.JacksonProperties;
+import org.springframework.boot.autoconfigure.web.servlet.WebMvcRegistrations;
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.servlet.error.DefaultErrorAttributes;
 import org.springframework.boot.web.servlet.error.ErrorAttributes;
@@ -15,9 +18,11 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -31,13 +36,35 @@ public class LegacyHttpBehaviourConfig implements WebMvcConfigurer {
 
     /**
      * Spring 6 no longer matches {@code /shop-visits/} to {@code /shop-visits} (decision d-trailing-slash).
-     * Matching after MVC's own path cleanup keeps Boot 2.0's {@code /shop-visits//} and {@code /shop-visits/;v=1} too,
-     * which a filter in front of MVC misses. Deprecated in Spring 6.0, still honoured in 6.2; revisit on Spring 7.
+     * When nothing matches a lookup path ending in {@code /}, retry it without that slash, as Boot 2.0's
+     * trailing-slash match did for every route and method. The lookup path is already cleaned by MVC, so
+     * {@code /shop-visits//} and {@code /shop-visits/;v=1} route as on Boot 2.0 too. Replaces the deprecated
+     * {@code PathMatchConfigurer.setUseTrailingSlashMatch}, which Spring 7 removes.
      */
-    @Override
-    @SuppressWarnings("deprecation")
-    public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.setUseTrailingSlashMatch(true);
+    @Bean
+    public WebMvcRegistrations trailingSlashMatchRegistrations() {
+        return new WebMvcRegistrations() {
+            @Override
+            public RequestMappingHandlerMapping getRequestMappingHandlerMapping() {
+                return new RequestMappingHandlerMapping() {
+                    @Override
+                    protected HandlerMethod lookupHandlerMethod(String lookupPath, HttpServletRequest request) throws Exception {
+                        HandlerMethod handlerMethod = super.lookupHandlerMethod(lookupPath, request);
+                        if (handlerMethod != null || lookupPath.length() < 2 || !lookupPath.endsWith("/")) {
+                            return handlerMethod;
+                        }
+                        String withoutSlash = lookupPath.substring(0, lookupPath.length() - 1);
+                        HttpServletRequest withoutSlashRequest = new HttpServletRequestWrapper(request) {
+                            @Override
+                            public Object getAttribute(String name) {
+                                return UrlPathHelper.PATH_ATTRIBUTE.equals(name) ? withoutSlash : super.getAttribute(name);
+                            }
+                        };
+                        return super.lookupHandlerMethod(withoutSlash, withoutSlashRequest);
+                    }
+                };
+            }
+        };
     }
 
     /** Spring 5.2+ writes plain {@code application/json}; Boot 2.0 clients received {@code charset=UTF-8}. */
