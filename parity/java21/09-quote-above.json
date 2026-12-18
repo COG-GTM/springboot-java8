@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop-visits/quote-above/6000000"
+  },
+  "response": {
+    "body": [
+      {
+        "engineModel": "LEAP-1A",
+        "esn": "ESN-898114",
+        "id": "SV-24023",
+        "operator": "Contoso Air",
+        "quoteUsd": 6420000,
+        "tatDays": 75,
+        "workscope": "LLP replacement and core refresh"
+      },
+      {
+        "engineModel": "GE90-115B",
+        "esn": "ESN-904377",
+        "id": "SV-24031",
+        "operator": "Fabrikam Cargo",
+        "quoteUsd": 9280000,
+        "tatDays": 96,
+        "workscope": "Full overhaul"
+      }
+    ],
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

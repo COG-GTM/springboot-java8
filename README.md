@@ -49,7 +49,10 @@ Example body:
 ## HTTP parity harness
 
 `parity/` replays `parity/cases.json` against a running jar and records status, media type,
-charset and normalized body for each request; `parity/baseline/` holds the Java 8 recording.
+charset and normalized body for each request; `parity/baseline/` holds the Java 8 recording and
+`parity/java21/` the JDK 21 / Boot 3.5 recording. Each remaining difference is listed in
+`parity/accepted-differences.json` with the Java 8 (`from`) and Java 21 (`to`) value, the reason
+and the Spring change responsible.
 
 ```
 python3 parity/capture.py --java "$JAVA_HOME/bin/java" --jar target/shop-visit-quoting-0.1.0.jar --out parity/out

@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/reports/tat-clock"
+  },
+  "response": {
+    "body": "Shop clock now: <datetime> | Quote valid until: <datetime> | Prior-month quote cutoff: <datetime> | Leap year: <bool> | Server zone: Etc/UTC | Shop floor time: <datetime>[America/New_York]",
+    "charset": "UTF-8",
+    "mediaType": "text/plain",
+    "status": 200
+  }
+}

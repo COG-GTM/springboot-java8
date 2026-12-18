@@ -1,0 +1,49 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop-visits/"
+  },
+  "response": {
+    "body": [
+      {
+        "engineModel": "CFM56-7B",
+        "esn": "ESN-956201",
+        "id": "SV-24017",
+        "operator": "Northwind Regional",
+        "quoteUsd": 4850000,
+        "tatDays": 62,
+        "workscope": "Performance restoration"
+      },
+      {
+        "engineModel": "LEAP-1A",
+        "esn": "ESN-898114",
+        "id": "SV-24023",
+        "operator": "Contoso Air",
+        "quoteUsd": 6420000,
+        "tatDays": 75,
+        "workscope": "LLP replacement and core refresh"
+      },
+      {
+        "engineModel": "GE90-115B",
+        "esn": "ESN-904377",
+        "id": "SV-24031",
+        "operator": "Fabrikam Cargo",
+        "quoteUsd": 9280000,
+        "tatDays": 96,
+        "workscope": "Full overhaul"
+      },
+      {
+        "engineModel": "GEnx-1B",
+        "esn": "ESN-912650",
+        "id": "SV-24038",
+        "operator": "Tailspin Express",
+        "quoteUsd": 5310000,
+        "tatDays": 68,
+        "workscope": "Hot section refurbishment"
+      }
+    ],
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}
