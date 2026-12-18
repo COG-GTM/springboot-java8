@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "field": "response.body.message",
+    "cases": [
+      "34-post-malformed-json.json"
+    ],
+    "from": "JSON parse error: Unexpected end-of-input within/between Object entries; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected end-of-input within/between Object entries\n at [Source: (PushbackInputStream); line: 1, column: 37]",
+    "to": "JSON parse error: Unexpected end-of-input within/between Object entries; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected end-of-input within/between Object entries\n at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 19]",
+    "reason": "Jackson 2.13 (Boot 2.7) describes the input source as StreamUtils$NonClosingInputStream instead of PushbackInputStream and reports the real error column (19, the end of the 19-byte body) instead of 37. The text comes from Jackson's exception message, which no Spring or Jackson setting restores; only rewriting the message in a custom ErrorAttributes would. The message is still present (d-error-message) and the status, error, path and timestamp fields are unchanged."
+  }
+]

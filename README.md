@@ -4,11 +4,11 @@ A small engine workscope and shop-visit quoting service: airline engines are ind
 each shop visit carries a workscope, a quoted price and a promised turnaround (TAT). All operators,
 engine serial numbers, prices and inspection findings are synthetic demo data.
 
-Stack: Java 8, Spring Boot 2.0.2, embedded Tomcat 8.5, H2.
+Stack: Java 17, Spring Boot 2.7.18, embedded Tomcat 9, H2 2.1.
 
 ## Build and run
 
-Requires JDK 8 and Maven 3.
+Requires JDK 17 and Maven 3.9 (or `./mvnw`).
 
 ```
 mvn clean verify                                   # unit + integration tests
