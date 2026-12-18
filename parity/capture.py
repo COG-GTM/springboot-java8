@@ -128,6 +128,13 @@ def main():
             with open(os.path.join(args.out, case["name"] + ".json"), "w") as f:
                 json.dump(result, f, indent=2, sort_keys=True)
                 f.write("\n")
+        # Startup runners log after the web server accepts requests; wait for both to finish.
+        for _ in range(60):
+            log_text = open(log_path).read()
+            if "Querying for customer records" in log_text and ("Fetched quote" in log_text or "Quote service unavailable" in log_text):
+                break
+            time.sleep(0.5)
+        time.sleep(1)
         log_text = open(log_path).read()
         startup = {
             "quoteStubHits": QuoteStub.hits,

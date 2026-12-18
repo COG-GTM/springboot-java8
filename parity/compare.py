@@ -28,7 +28,7 @@ def accepted(rules, case, response, field, before, after):
             continue
         if "from" in rule and (rule["from"], rule["to"]) != (before, after):
             continue
-        if "mediaType" in rule and response["mediaType"] != rule["mediaType"]:
+        if "mediaType" in rule and response.get("mediaType") != rule["mediaType"]:
             continue
         if rule.get("requireValue") and not after:
             continue
@@ -50,7 +50,7 @@ def main(before_dir, after_dir):
         if not diffs:
             identical += 1
             continue
-        open_diffs = [d for d in diffs if not accepted(rules, name, after_doc["response"], *d)]
+        open_diffs = [d for d in diffs if not accepted(rules, name, after_doc.get("response", {}), *d)]
         if open_diffs:
             unexplained += [(name, "%s: %r -> %r" % d) for d in open_diffs]
         else:
