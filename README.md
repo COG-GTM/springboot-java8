@@ -1,134 +1,57 @@
-# springboot-java8
-The project is made on spring boot. The project summarize the new features present in Java 8.
-It contain list of harcoded topics list. You can call the apis's with POSTMAN to add,delete,update Topic list
-In addition, it uses 
-1) Java 8 NIO methods 
-2) String operations
-3) Stream operations
-4) IntStream functions
-5) Functional interface
-6) Lambda functions
-7) Optional datatype
-8) Foreach loops
-9) Default and Static methods in interface
-10) Java 8 LocalDateTime API
-11) Pattern
+# Shop Visit Quoting Service
 
+A small engine workscope and shop-visit quoting service: airline engines are inducted into the shop,
+each shop visit carries a workscope, a quoted price and a promised turnaround (TAT). All operators,
+engine serial numbers, prices and inspection findings are synthetic demo data.
 
+Stack: Java 8, Spring Boot 2.0.2, embedded Tomcat 8.5, H2.
 
-## Getting Started
-1) Download or clone the project with link 
-(https://github.com/RehmanMuradAli/springboot-java8/)
+## Build and run
 
-## Available API's
-
-Greetings
-```
-GET /
-```
-Get all Topics in List
-```
-GET /topic
-```
-Get Topic of given ID
-```
-GET /topic/{id}
-```
-
-Add Topic in List
-```
-POST /topic
-```
-Update Topic of given ID
-```
-PUT /topic/{id}
-```
-Delete Topic of given ID
-```
-DELETE /topic/{id}
-```
-
-Get all Topics whose ID's length is greater than minLength
-```
-GET /topic/minimum/length/{minLength}
-```
-
-Get all Topics sorted by ID
-```
-GET /topic/sort
-```
-
-String Operations on Topic List
-```
-GET /topic/string/operation
-```
-
-File Operations on Topic List
-```
-GET /topic/file/operation
-```
-Java 8 Date Time example
-```
-GET /datetime
-```
-
-
-
-### Prerequisites
-
-1) Java sdk
-2) POSTMAN
-
-### Installing
-
-
+Requires JDK 8 and Maven 3.
 
 ```
-1) Download or clone
-2) Import the project
-3) Run on location machine
-4) Open Postman, to call API's (  localhost:8080 )
+mvn clean verify                                   # unit + integration tests
+java -jar target/shop-visit-quoting-0.1.0.jar      # http://localhost:8080/
 ```
 
+On startup the service loads the material price index from `material.price-index.url`
+(default `http://localhost:8089/api/price-index`) and seeds an in-memory engine registry.
+If the feed is unreachable it logs a warning and keeps running.
 
-## Helpful Links
-Spring:
+## UI
 
-https://spring.io/guides
+`GET /` serves the quoting page: the quote book, totals and a form to add a workscope quote.
 
-Java 8: 
+## API
 
-http://www.baeldung.com/java-8-functional-interfaces
+| Method | Path | Description |
+|---|---|---|
+| GET | `/greeting?name=` | Welcome message with a request counter |
+| GET | `/shop-visits` | All shop visits |
+| GET | `/shop-visits/{id}` | One shop visit |
+| POST | `/shop-visits` | Add a shop visit (JSON body) |
+| PUT | `/shop-visits/{id}` | Replace a shop visit (JSON body) |
+| DELETE | `/shop-visits/{id}` | Withdraw a shop visit |
+| GET | `/shop-visits/quote-above/{usd}` | Shop visits quoted above a threshold |
+| GET | `/shop-visits/ranked` | Rank the quote book by quote value, largest first |
+| GET | `/reports/quote-summary` | Ids, engine families, LLP workscopes, total quoted, average TAT |
+| GET | `/reports/shop-documents` | Shop document folder listing and inspection findings |
+| GET | `/reports/tat-clock` | Shop clock, quote validity and shop-floor local time |
 
-http://winterbe.com/posts/2015/05/22/java8-concurrency-tutorial-atomic-concurrent-map-examples/
+Example body:
 
-https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+```json
+{"id":"SV-24045","esn":"ESN-900001","engineModel":"LEAP-1B","operator":"Northwind Regional",
+ "workscope":"Performance restoration","quoteUsd":5100000,"tatDays":70}
+```
 
-http://winterbe.com/posts/2014/07/31/java8-stream-tutorial-examples/
+## HTTP parity harness
 
-http://www.oracle.com/technetwork/articles/java/ma14-java-se-8-streams-2177646.html
+`parity/` replays `parity/cases.json` against a running jar and records status, media type,
+charset and normalized body for each request; `parity/baseline/` holds the Java 8 recording.
 
-https://docs.oracle.com/javase/tutorial/essential/io/pathOps.html
-
-https://docs.oracle.com/javase/8/docs/api/java/util/Optional.html
-
-http://www.baeldung.com/foreach-java
-
-http://winterbe.com/posts/2015/03/25/java8-examples-string-number-math-files/
-
-http://www.baeldung.com/java-8-comparator-comparing
-
-http://www.baeldung.com/java-8-sort-lambda
-
-https://dzone.com/articles/java-8-friday-goodies-new-new
-
-
-## Built With
-
-* [Maven](https://maven.apache.org/) - Dependency Management
-
-## Authors
-
-* **Rehman Murad Ali** 
-
-
+```
+python3 parity/capture.py --java "$JAVA_HOME/bin/java" --jar target/shop-visit-quoting-0.1.0.jar --out parity/out
+python3 parity/compare.py parity/baseline parity/out
+```

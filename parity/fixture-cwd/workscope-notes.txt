@@ -1,0 +1,7 @@
+Workscope notes for synthetic shop visit SV-24017 (demo data only)
+FINDING: HPT stage 1 blades eroded beyond limits
+FINDING: Combustor liner cracking within repair limits
+FINDING: LPT stage 3 LLP at 92% of life
+Inspector initials: XX
+Borescope set: BSI-0001
+FINDING: Fan blade leading-edge nicks blended

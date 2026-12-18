@@ -1,0 +1,22 @@
+{
+  "request": {
+    "body": "SV-24045",
+    "headers": {
+      "Content-Type": "text/plain"
+    },
+    "method": "POST",
+    "path": "/shop-visits"
+  },
+  "response": {
+    "body": {
+      "error": "Unsupported Media Type",
+      "message": "Content type 'text/plain;charset=UTF-8' not supported",
+      "path": "/shop-visits",
+      "status": 415,
+      "timestamp": "<masked>"
+    },
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 415
+  }
+}

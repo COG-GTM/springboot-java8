@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/reports/quote-summary"
+  },
+  "response": {
+    "body": "Shop visits: SV-24031:SV-24023:SV-24038 | Engine families: GE90, GEnx, LEAP | Visits in SV-2403x: SV-24031:SV-24038 | LLP workscopes: [SV-24023] | Total quoted: USD 21,010,000 | Average TAT: 79.7 days",
+    "charset": "UTF-8",
+    "mediaType": "text/plain",
+    "status": 200
+  }
+}

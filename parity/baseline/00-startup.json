@@ -1,0 +1,7 @@
+{
+  "engineRowsLogged": 2,
+  "priceIndexLogged": true,
+  "priceIndexStubHits": [
+    "/api/price-index"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/no/such/path"
+  },
+  "response": {
+    "body": {
+      "error": "Not Found",
+      "message": "No message available",
+      "path": "/no/such/path",
+      "status": 404,
+      "timestamp": "<masked>"
+    },
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 404
+  }
+}
