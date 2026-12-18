@@ -21,7 +21,7 @@
 3. **`javax` -> `jakarta`.** The app has no direct `javax.*` imports; the Servlet/Tomcat stack moves to `jakarta.*` through the Boot 3 starters.
 4. **Trailing-slash matching removed in Spring Framework 6.** `GET /topic/` returned the list on Boot 2.0; `hello.config.WebConfig` turns `setUseTrailingSlashMatch(true)` back on so existing clients keep working.
 5. **Error messages hidden by default since Boot 2.3.** `server.error.include-message=always` (`src/main/resources/application.properties`) keeps the `message` field the Java 8 build returned.
-6. **`_method` form override off by default since Boot 2.2.** `spring.mvc.hiddenmethod.filter.enabled=true` keeps POST forms with `_method=PUT|DELETE` working as in the Java 8 build (parity cases 31-32).
+6. **`_method` form override off by default since Boot 2.2.** `spring.mvc.hiddenmethod.filter.enabled=true` keeps POST forms with `_method=DELETE` working as in the Java 8 build (parity cases 31-32). `_method=PUT` with a form body returned 415 on both stacks, because the update needs a JSON body.
 7. **Deprecated JDBC API.** `JdbcTemplate.query(sql, Object[], RowMapper)` replaced with the varargs form; `Collectors.toList()` with `Stream.toList()`.
 8. **Test APIs.** `@MockBean` (deprecated in Boot 3.4) replaced with `@MockitoBean`; `SpringExtension` registration dropped (implied by the Boot test annotations).
 9. **Removed** `spring-boot-properties-migrator` (only useful during a 1.x -> 2.x move).
