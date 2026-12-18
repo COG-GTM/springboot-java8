@@ -51,7 +51,11 @@ public class Application implements CommandLineRunner {
         return args -> {
             try {
                 Quote quote = restTemplate.getForObject(quoterUrl, Quote.class);
-                log.info("Fetched quote: {}", quote);
+                if (quote == null) {
+                    log.warn("Quote service unavailable: empty response");
+                } else {
+                    log.info("Fetched quote: {}", quote);
+                }
             } catch (RestClientException | IllegalArgumentException e) {
                 log.warn("Quote service unavailable: {}", e.getClass().getSimpleName());
             }
