@@ -1,7 +1,7 @@
 # Java 8 / Spring Boot 2.0 to Java 21 / Spring Boot 3.5
 
 Migration of the shop-visit quoting service from `turbine/java8-base`. Application behaviour is unchanged:
-the same 58 tests pass on both stacks and the HTTP parity replay has 0 unexplained mismatches.
+the same 59 tests pass on both stacks and the HTTP parity replay has 0 unexplained mismatches.
 
 ## Versions
 
@@ -23,6 +23,8 @@ the same 58 tests pass on both stacks and the HTTP parity replay has 0 unexplain
 | Change | Fix |
 |---|---|
 | `RestTemplateBuilder.setConnectTimeout(int)` / `setReadTimeout(int)` removed in Boot 3 | `connectTimeout(Duration)` / `readTimeout(Duration)` |
+| Boot 3.4+ builds `RestTemplate` on the JDK `HttpClient`, whose read timeout covers the whole response | `ClientHttpRequestFactoryBuilder.simple()` keeps the 5 s timeout per read |
+| Jackson 2.11+ writes the error `timestamp` offset as `+00:00` (Java 8 build: `+0000`) | `spring.jackson.date-format=yyyy-MM-dd'T'HH:mm:ss.SSSZ` |
 | `JdbcTemplate.query(String, Object[], RowMapper)` deprecated in Spring 5.3 | varargs `query(String, RowMapper, Object...)` |
 | Trailing-slash matching off by default in Spring Framework 6 (`/shop-visits/` returned 404) | `WebConfig` turns it back on |
 | Boot 2.3+ hides exception messages in error bodies | `server.error.include-message=always` |
@@ -41,7 +43,7 @@ The service uses neither Spring Security nor Spring Data, so neither was added.
 |---|---|---|
 | Build | `mvn clean verify`: success | `./mvnw clean verify`: success (Gradle `build` also passes) |
 | Unit and slice tests | 43 run, 43 passed | 43 run, 43 passed |
-| Integration tests | 15 run, 15 passed | 15 run, 15 passed |
+| Integration tests | 16 run, 16 passed | 16 run, 16 passed |
 | Skipped or disabled | 0 | 0 |
 
 Test code changes are limited to the annotation swaps above; no assertion changed.

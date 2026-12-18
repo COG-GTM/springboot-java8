@@ -9,7 +9,7 @@
       "message": "Method parameter 'usd': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: \"lots\"",
       "path": "/shop-visits/quote-above/lots",
       "status": 400,
-      "timestamp": "<masked>"
+      "timestamp": "9999-99-99T99:99:99.999+9999"
     },
     "charset": null,
     "mediaType": "application/json",

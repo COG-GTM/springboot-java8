@@ -13,7 +13,7 @@
       "message": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
       "path": "/shop-visits",
       "status": 415,
-      "timestamp": "<masked>"
+      "timestamp": "9999-99-99T99:99:99.999+9999"
     },
     "charset": null,
     "mediaType": "application/json",
