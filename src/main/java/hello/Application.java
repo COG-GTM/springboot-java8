@@ -1,5 +1,6 @@
 package hello;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
@@ -42,7 +43,7 @@ public class Application implements CommandLineRunner {
 
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) {
-        return builder.build();
+        return builder.connectTimeout(Duration.ofSeconds(5)).readTimeout(Duration.ofSeconds(5)).build();
     }
 
     @Bean
