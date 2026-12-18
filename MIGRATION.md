@@ -51,22 +51,22 @@ Test code changes are limited to the annotation swaps above; no assertion change
 ## HTTP parity
 
 `parity/capture.py` starts each jar on a free loopback port, with a local price-index stub and the same
-synthetic working directory, replays the 33 requests in `parity/cases.json` (reads, a full
-create/update/delete cycle, the ranking side effect, error paths, the UI page and the form override),
+synthetic working directory, replays the 34 requests in `parity/cases.json` (reads, a full
+create/update/delete cycle, the ranking side effect, error paths, the UI page, the form override and a malformed JSON body),
 and records status, media type, charset and normalized body. `00-startup.json` records the startup
 feed call and engine-registry query.
 
 | | Result |
 |---|---|
-| Cases compared | 34 (33 requests + startup) |
+| Cases compared | 35 (34 requests + startup) |
 | Identical | 13 |
-| Accepted differences | 21 |
+| Accepted differences | 22 |
 | Unexplained mismatches | 0 |
 
 Accepted differences (`parity/accepted-differences.json`):
 
-- 21 JSON responses no longer carry `;charset=UTF-8` (Spring 5.2+, RFC 8259). Media type and bytes are the same.
-- 3 framework error messages are worded differently (bad number, unsupported content type, unknown path). Status, `error` and `path` are unchanged, and the message must still be a non-empty string.
+- 22 JSON responses no longer carry `;charset=UTF-8` (Spring 5.2+, RFC 8259). Media type and bytes are the same.
+- 4 framework error messages are worded differently (bad number, unsupported content type, unknown path, malformed JSON: the Jackson parser detail after 'nested exception is' is gone). Status, `error` and `path` are unchanged, and the message must still be a non-empty string.
 
 ## Reproduce
 

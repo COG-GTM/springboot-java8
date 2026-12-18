@@ -13,8 +13,9 @@
     "cases": [
       "11-quote-above-not-a-number.json",
       "26-post-text-plain.json",
-      "27-unknown-path.json"
+      "27-unknown-path.json",
+      "34-post-malformed-json.json"
     ],
-    "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is', 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
+    "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is ...' suffix with the Jackson parser location, 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
   }
 ]
