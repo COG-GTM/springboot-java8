@@ -24,7 +24,7 @@ the same 59 tests pass on both stacks and the HTTP parity replay has 0 unexplain
 |---|---|
 | `RestTemplateBuilder.setConnectTimeout(int)` / `setReadTimeout(int)` removed in Boot 3 | `connectTimeout(Duration)` / `readTimeout(Duration)` |
 | Boot 3.4+ builds `RestTemplate` on the JDK `HttpClient`, whose read timeout covers the whole response | `ClientHttpRequestFactoryBuilder.simple()` keeps the 5 s timeout per read |
-| Jackson 2.11+ writes the error `timestamp` offset as `+00:00` (Java 8 build: `+0000`) | `spring.jackson.date-format=yyyy-MM-dd'T'HH:mm:ss.SSSZ` |
+| Jackson 2.11+ writes the error `timestamp` offset as `+00:00` (Java 8 build: `+0000`) | `WebConfig` sets `StdDateFormat().withColonInTimeZone(false)` |
 | `JdbcTemplate.query(String, Object[], RowMapper)` deprecated in Spring 5.3 | varargs `query(String, RowMapper, Object...)` |
 | Trailing-slash matching off by default in Spring Framework 6 (`/shop-visits/` returned 404) | `WebConfig` turns it back on |
 | Boot 2.3+ hides exception messages in error bodies | `server.error.include-message=always` |
