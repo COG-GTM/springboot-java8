@@ -9,13 +9,38 @@
   },
   {
     "field": "response.body.message",
-    "requireValue": true,
     "cases": [
-      "11-quote-above-not-a-number.json",
-      "26-post-text-plain.json",
-      "27-unknown-path.json",
+      "11-quote-above-not-a-number.json"
+    ],
+    "from": "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \"lots\"",
+    "to": "Method parameter 'usd': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: \"lots\"",
+    "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is ...' suffix with the Jackson parser location, 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
+  },
+  {
+    "field": "response.body.message",
+    "cases": [
+      "26-post-text-plain.json"
+    ],
+    "from": "Content type 'text/plain;charset=UTF-8' not supported",
+    "to": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
+    "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is ...' suffix with the Jackson parser location, 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
+  },
+  {
+    "field": "response.body.message",
+    "cases": [
+      "27-unknown-path.json"
+    ],
+    "from": "No message available",
+    "to": "No static resource no/such/path.",
+    "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is ...' suffix with the Jackson parser location, 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
+  },
+  {
+    "field": "response.body.message",
+    "cases": [
       "34-post-malformed-json.json"
     ],
+    "from": "JSON parse error: Unexpected end-of-input within/between Object entries; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected end-of-input within/between Object entries\n at [Source: (PushbackInputStream); line: 1, column: 37]",
+    "to": "JSON parse error: Unexpected end-of-input within/between Object entries",
     "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is ...' suffix with the Jackson parser location, 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
   }
 ]

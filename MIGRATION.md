@@ -66,7 +66,7 @@ feed call and engine-registry query.
 Accepted differences (`parity/accepted-differences.json`):
 
 - 22 JSON responses no longer carry `;charset=UTF-8` (Spring 5.2+, RFC 8259). Media type and bytes are the same.
-- 4 framework error messages are worded differently (bad number, unsupported content type, unknown path, malformed JSON: the Jackson parser detail after 'nested exception is' is gone). Status, `error` and `path` are unchanged, and the message must still be a non-empty string.
+- 4 framework error messages are worded differently (bad number, unsupported content type, unknown path, malformed JSON: the Jackson parser detail after 'nested exception is' is gone). Status, `error` and `path` are unchanged, and each message must match the recorded Java 21 wording exactly.
 
 ## Reproduce
 
