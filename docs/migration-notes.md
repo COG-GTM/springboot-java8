@@ -15,7 +15,8 @@ Scratch builds outside the repo (no application code in this branch was changed)
 | `base` | this branch as-is | 8 | Boot 2.0.2, Spring 5.0.6, Jackson 2.9.5, H2 1.4.197 | none |
 | `b27` | parent `2.7.18` | 8 and 21 | Spring 5.3.31, Jackson 2.13.5, Tomcat 9.0.83, H2 2.1.214 | `setConnectTimeout`/`setReadTimeout` take `Duration.ofMillis(...)` (needed to compile) |
 | `b33` | parent `3.3.4`, `java.version` 21 | 21 | Spring 6.1.13, Jackson 2.17.2, Tomcat 10.1.30, H2 2.2.224 | same `Duration` change |
-| `b27r` / `b33r` | as above, plus the restoring knobs from the [knob table](#restoring-knobs) | as above | as above | as above |
+| `b27r` / `b33r` | as above, plus the restoring knobs from the [knob table](#restoring-knobs) (`b27r`: K1 K2 K3 K7; `b27k4`: K1 K3 K4 K7; `b33r`: K1 K3 K4 K5 K7) | as above | as above | as above |
+| `b3412` / `b358` | parent `3.4.12` / `3.5.8`, otherwise as `b33r` | 21 | Spring 6.2.x | as `b33r`; used only to run `PriceIndexUnavailableIT` |
 
 Each run used `parity/capture.py` (same fixture cwd, price-index stub, `-Duser.timezone=Etc/UTC`). Then each was diffed
 with `parity/compare.py parity/baseline <out>`:
@@ -25,7 +26,8 @@ base     (Boot 2.0.2, JDK 8):  compared 35 cases: 35 identical, 0 accepted diffe
 b27      (Boot 2.7.18, JDK 8): compared 35 cases: 11 identical, 0 accepted differences, 40 unexplained mismatches
 b27      (Boot 2.7.18, JDK 21): identical to the JDK 8 run of b27 (compare.py: 35 identical)
 b33      (Boot 3.3.4, JDK 21): compared 35 cases: 11 identical, 0 accepted differences, 42 unexplained mismatches
-b27r     (Boot 2.7 + knobs):   compared 35 cases: 33 identical, 0 accepted differences, 2 unexplained mismatches   (28 charset from force-response, 34 Jackson wording)
+b27r     (Boot 2.7 + K2):      compared 35 cases: 33 identical, 0 accepted differences, 2 unexplained mismatches   (28 charset from force-response, 34 Jackson wording)
+b27k4    (Boot 2.7 + K4):      compared 35 cases: 34 identical, 0 accepted differences, 1 unexplained mismatches   (34 Jackson wording)
 b33r     (Boot 3.3 + knobs):   compared 35 cases: 31 identical, 0 accepted differences, 4 unexplained mismatches   (11, 26, 27, 34 message wording)
 ```
 
@@ -41,7 +43,7 @@ Spring/Boot/Jackson upgrade, not from JDK 21.
 | H3 | `31` `_method=DELETE` stops working (`HiddenHttpMethodFilter` off since Boot 2.2) | **Confirmed, 2.7 and 3.3** | Without the filter, the POST reaches `getShopVisit` because its `@RequestMapping("/shop-visits/{id}")` has no method restriction. The response becomes `200` with SV-24017 JSON instead of an empty `200`. SV-24017 is not deleted, so `32` and `33` also change. |
 | H4 | `07 08 11 25 26 34` error bodies: `message` omitted, `nested exception is` dropped, timestamp format changed | **Confirmed, with additions** | `message` disappears in 2.7 and 3.3 for `07 08 11 25 26 27 34`. Note that `27` is affected too. The timestamp changes from `+0000` to `+00:00`: Jackson 2.11+ `StdDateFormat` adds a colon to the offset. In 3.3, `11 26 27 34` also change wording. JSON responses also lose `charset=UTF-8` (H7). |
 | H5 | `14` tat-clock and `13` shop-documents change on JDK 21 (toString, default zone, walk/find order) | **Refuted under the harness** | Identical in 2.7/JDK 21 and 3.3/JDK 21. On JDK 21 the raw `LocalDateTime.now()` has nanosecond digits (`...30.571393001`) instead of milliseconds (`...30.948`). The harness's ISO regex (`\.\d+`) and `ExpectedReports.TAT_CLOCK_PATTERN` (`[\d:.]+`) both absorb this. The zone is pinned by `-Duser.timezone=Etc/UTC`. `ShopVisitService` sorts the `Files.list`/`find`/`walk` results, so ordering is deterministic. |
-| H6 | Startup: `RestTemplateBuilder.setConnectTimeout(int)`/`setReadTimeout(int)` removed in Boot 3; `JdbcTemplate.query(String, Object[], RowMapper)` deprecated; H2 2.x rejects `DROP TABLE engines IF EXISTS` / `SERIAL` | **Partly confirmed** | The `int` overloads are already gone in **Boot 2.7.18**, not just Boot 3 (compile error `int cannot be converted to java.time.Duration`). `query(String, Object[], RowMapper)` compiles with a deprecation warning on Spring 5.3.31 and 6.1.13. H2 2.1.214 and 2.2.224 both accept the DDL: `00-startup` is identical (2 engine rows logged, price index loaded). |
+| H6 | Startup: `RestTemplateBuilder.setConnectTimeout(int)`/`setReadTimeout(int)` removed in Boot 3; `JdbcTemplate.query(String, Object[], RowMapper)` deprecated; H2 2.x rejects `DROP TABLE engines IF EXISTS` / `SERIAL` | **Partly confirmed** | The `int` overloads are already gone in **Boot 2.7.18**, not just Boot 3 (compile error `int cannot be converted to java.time.Duration`). `query(String, Object[], RowMapper)` compiles with a deprecation warning on Spring 5.3.31 and 6.1.13. H2 2.1.214 and 2.2.224 both accept the DDL: `00-startup` is identical (2 engine rows logged, price index loaded). **Addition:** from Boot 3.4, `RestTemplateBuilder` auto-detects the request factory and picks `JdkClientHttpRequestFactory`, so `PriceIndexUnavailableIT.priceFeedTimeoutAppliesPerReadNotToTheWholeResponse` fails on 3.4.12 and 3.5.8 (passes on 3.3.4). The startup capture does not show this; see K8. |
 | H7 | *(new)* JSON responses drop `charset=UTF-8` | **New finding, 2.7 and 3.3** | Since Spring 5.2, `MappingJackson2HttpMessageConverter` writes `application/json` without a charset. Every JSON case (including error bodies) changes `charset: "UTF-8"` -> `null`. |
 | H8 | *(new)* Error `message` wording in Boot 3 | **New finding, 3.3 only** | With `include-message` restored, these still differ: `11` drops `nested exception is java.lang.NumberFormatException:`; `26` becomes `Content-Type '...' is not supported.`; `27` becomes `No static resource no/such/path.` (Spring 6.1 `NoResourceFoundException`); `34` drops the Jackson cause and location. In 2.7, only `34` differs: the Jackson location reads `(org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 19` instead of `(PushbackInputStream); ... column: 37`. |
 
@@ -52,7 +54,7 @@ H-numbers refer to the verdict table above.
 
 | Case | Request | Boot 2.7 change? | Boot 3.x change? | Fields that differ (observed) | Why | Restoring knob |
 |---|---|---|---|---|---|---|
-| 00-startup | app startup | no (after compile fix) | no (after compile fix) | none | H6: H2 2.x accepts `DROP TABLE engines IF EXISTS` and `SERIAL`; feed fetch unchanged | Code: `builder.setConnectTimeout(Duration.ofMillis(...)).setReadTimeout(Duration.ofMillis(...))` (needed from 2.7). Optional: `jdbcTemplate.query(sql, rowMapper, "CFM56-7B")` to clear the deprecation. |
+| 00-startup | app startup | no (after compile fix) | no (after compile fix) | none | H6: H2 2.x accepts `DROP TABLE engines IF EXISTS` and `SERIAL`; feed fetch unchanged | Code: `builder.setConnectTimeout(Duration.ofMillis(...)).setReadTimeout(Duration.ofMillis(...))` (needed from 2.7). On Boot 3.4+ also K8 (keep `SimpleClientHttpRequestFactory`). Optional: `jdbcTemplate.query(sql, rowMapper, "CFM56-7B")` to clear the deprecation. |
 | 01-greeting-default | GET `/greeting` | yes | yes | `charset` | H7 | Jackson converter default charset ([knob K4](#restoring-knobs)) |
 | 02-greeting-name | GET `/greeting?name=Planner` | yes | yes | `charset` | H7 | K4 |
 | 03-greeting-counter | GET `/greeting` | yes | yes | `charset` | H7 | K4 |
@@ -96,12 +98,15 @@ remaining differences are only the error `message` wording: case `34` on 2.7, an
 | Knob | Setting / code | Restores | Verified |
 |---|---|---|---|
 | K1 | `server.error.include-message=always` | `message` in error bodies (Boot 2.3+ default `never`) | 2.7 and 3.3 |
+| | *Security trade-off:* this keeps the baseline's exposure of internal exception text to callers (e.g. `25` shows a Java handler signature). Boot changed the default to hide it. The alternative is to accept the missing `message` in `parity/accepted-differences.json` (as in K6) and update `ApiEndpointsIT`. Decide in the migration step. | | |
 | K2 | `server.servlet.encoding.force-response=true` | JSON `charset`, but also adds `charset=UTF-8` to `28-static-index` | 2.7 (rejected: breaks 28) |
 | K3 | `spring.jackson.date-format=yyyy-MM-dd'T'HH:mm:ss.SSSZ` (or a `Jackson2ObjectMapperBuilderCustomizer` with `new StdDateFormat().withColonInTimeZone(false)`) | error `timestamp` `+0000` form pinned by the harness and `ApiEndpointsIT` | 2.7 and 3.3 (`date-format`) |
-| K4 | `WebMvcConfigurer.extendMessageConverters`: call `setDefaultCharset(StandardCharsets.UTF_8)` on every `MappingJackson2HttpMessageConverter` | `charset=UTF-8` on JSON responses, including error bodies, without touching static resources | 3.3 |
+| K4 | `WebMvcConfigurer.extendMessageConverters`: call `setDefaultCharset(StandardCharsets.UTF_8)` on every `MappingJackson2HttpMessageConverter` | `charset=UTF-8` on JSON responses, including error bodies, without touching static resources | 2.7 (`b27k4`: `28` stays identical) and 3.3 |
 | K5 | `WebMvcConfigurer.configurePathMatch`: `configurer.setUseTrailingSlashMatch(true)` (deprecated in 6.0, still honoured in 6.1), or map both `"/shop-visits"` and `"/shop-visits/"` explicitly | `05` on Boot 3 | 3.3 (configurer) |
-| K6 | No property exists. Either add `parity/accepted-differences.json` entries (field `response.body.message`, `requireValue: true`, with a reason), or add a custom `ErrorAttributes` that rewrites messages | message wording in `11 26 27 34` (3.x) and `34` (2.7) | n/a (decision for the migration step) |
+| K6 | No property exists. Either add `parity/accepted-differences.json` entries. Each entry needs `field: "response.body.message"`, `cases` as a list of capture **filenames** (`11-quote-above-not-a-number.json`, `26-post-text-plain.json`, `27-unknown-path.json`, `34-post-malformed-json.json`) or `"*"`, `requireValue: true`, and a `reason`. `compare.py` reads `rule["cases"]` unconditionally and matches it against filenames, not case numbers., or add a custom `ErrorAttributes` that rewrites messages | message wording in `11 26 27 34` (3.x) and `34` (2.7) | n/a (decision for the migration step) |
 | K7 | `spring.mvc.hiddenmethod.filter.enabled=true` | `31` form override, and the cascades in `32` and `33` | 2.7 and 3.3 |
+| | *Security trade-off:* with the filter on, a cross-origin HTML form can POST `_method=DELETE` without a CORS preflight and reach `deleteShopVisit` (there is no CSRF or origin check). The baseline (Boot 2.0) already behaves this way. The alternative is to leave the filter off and record `31`-`33` as accepted differences. Decide in the migration step. | | |
+| K8 | `spring.http.client.factory=simple` (Boot 3.4+), or code: `builder.requestFactory(SimpleClientHttpRequestFactory.class)` | `RestTemplate` keeps `SimpleClientHttpRequestFactory` on Boot 3.4+ (`PriceIndexUnavailableIT`) | 3.4.12 and 3.5.8 (property) |
 | - | `Duration` overloads on `RestTemplateBuilder` | compile on Boot 2.7+ (`00-startup`) | 2.7 and 3.3 |
 
 ## Test impact (same root causes)
@@ -109,6 +114,9 @@ remaining differences are only the error `message` wording: case `34` on 2.7, an
 With default settings, these existing tests are expected to fail after the upgrade. Each is fixed by the knob named:
 - `ApiEndpointsIT.unknownShopVisitIsAServerErrorWithTheDefaultErrorBody`: asserts `message` (K1) and a `+0000` timestamp (K3).
 - `ApiEndpointsIT.collectionAlsoAnswersWithTrailingSlash`: Boot 3 trailing slash (K5).
+- `PriceIndexUnavailableIT.priceFeedTimeoutAppliesPerReadNotToTheWholeResponse`: Boot 3.4+ picks `JdkClientHttpRequestFactory` (K8).
+
+Build note: the pinned `maven-surefire-plugin`/`maven-failsafe-plugin` `2.22.2` cannot discover tests with the JUnit 5.12 that Boot 3.5.8 brings (`OutputDirectoryProvider not available`). Raise the pins to 3.x (3.5.2 was used here) or drop them to inherit Boot's versions.
 
 ## Older upgrade branches
 
