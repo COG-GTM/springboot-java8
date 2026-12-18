@@ -2,13 +2,11 @@ package aero.shopvisit.controller;
 
 import aero.shopvisit.service.ShopVisitService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestTemplate;
 
@@ -17,7 +15,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
 @WebMvcTest(ReportController.class)
 @Import(ShopVisitService.class)
 class ReportControllerTest {
@@ -26,10 +23,10 @@ class ReportControllerTest {
     private MockMvc mvc;
 
     // The application's startup runners need these; the web slice loads neither JDBC nor the price-index client.
-    @MockBean
+    @MockitoBean
     private JdbcTemplate jdbcTemplate;
 
-    @MockBean
+    @MockitoBean
     private RestTemplate restTemplate;
 
     @Test

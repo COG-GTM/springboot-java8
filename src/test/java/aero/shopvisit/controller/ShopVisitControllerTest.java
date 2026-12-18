@@ -3,14 +3,13 @@ package aero.shopvisit.controller;
 import aero.shopvisit.model.ShopVisit;
 import aero.shopvisit.service.ShopVisitService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestTemplate;
 
@@ -31,7 +30,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
 @WebMvcTest(ShopVisitController.class)
 class ShopVisitControllerTest {
 
@@ -47,13 +45,13 @@ class ShopVisitControllerTest {
     private MockMvc mvc;
 
     // The application's startup runners need these; the web slice loads neither JDBC nor the price-index client.
-    @MockBean
+    @MockitoBean
     private JdbcTemplate jdbcTemplate;
 
-    @MockBean
+    @MockitoBean
     private RestTemplate restTemplate;
 
-    @MockBean
+    @MockitoBean
     private ShopVisitService shopVisitService;
 
     @Test
@@ -66,7 +64,7 @@ class ShopVisitControllerTest {
                 .andExpect(content().json("[{\"id\":\"SV-24017\",\"esn\":\"ESN-956201\",\"engineModel\":\"CFM56-7B\","
                         + "\"operator\":\"Northwind Regional\",\"workscope\":\"Performance restoration\",\"quoteUsd\":4850000,\"tatDays\":62},"
                         + "{\"id\":\"SV-24031\",\"esn\":\"ESN-904377\",\"engineModel\":\"GE90-115B\",\"operator\":\"Fabrikam Cargo\","
-                        + "\"workscope\":\"Full overhaul\",\"quoteUsd\":9280000,\"tatDays\":96}]", true));
+                        + "\"workscope\":\"Full overhaul\",\"quoteUsd\":9280000,\"tatDays\":96}]", JsonCompareMode.STRICT));
     }
 
     @Test
