@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop-visits/SV-24045"
+  },
+  "response": {
+    "body": {
+      "engineModel": "LEAP-1B",
+      "esn": "ESN-900001",
+      "id": "SV-24045",
+      "operator": "Northwind Regional",
+      "quoteUsd": 6900000,
+      "tatDays": 80,
+      "workscope": "LLP replacement"
+    },
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

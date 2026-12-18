@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/greeting?name=Planner"
+  },
+  "response": {
+    "body": {
+      "content": "Welcome to the shop-visit quoting desk, Planner.",
+      "id": 2
+    },
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

@@ -4,26 +4,33 @@
     "cases": [
       "11-quote-above-not-a-number.json"
     ],
+    "status": 400,
     "from": "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \"lots\"",
     "to": "Method parameter 'usd': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: \"lots\"",
-    "reason": "Spring 6 MethodArgumentTypeMismatchException prefixes \"Method parameter 'usd': \" and no longer appends \"nested exception is java.lang.NumberFormatException:\" (NestedExceptionUtils stopped building nested messages in Spring 6.0). No Spring or Boot property restores the old text; only rewriting the message in a custom ErrorAttributes would. Status 400, error, path and timestamp are unchanged."
+    "reason": "Spring 6 MethodArgumentTypeMismatchException prefixes \"Method parameter 'usd': \" and no longer appends \"nested exception is java.lang.NumberFormatException:\" (NestedExceptionUtils stopped building nested messages in Spring 6.0). No Spring or Boot property restores the old text; only rewriting the message in a custom ErrorAttributes would. Status 400, error, path and timestamp are unchanged.",
+    "change": "Spring Framework 6.0: NestedRuntimeException.getMessage() no longer appends \"; nested exception is <cause>\"; Spring Framework 6.x (6.2.19 under Boot 3.5.16) MethodArgumentTypeMismatchException overrides getMessage() to prefix \"Method parameter '<name>': \"."
   },
   {
     "field": "response.body.message",
     "cases": [
       "26-post-text-plain.json"
     ],
+    "status": 415,
     "from": "Content type 'text/plain;charset=UTF-8' not supported",
     "to": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
-    "reason": "Spring 6 HttpMediaTypeNotSupportedException reads \"Content-Type '...' is not supported.\" instead of \"Content type '...' not supported\" (Spring 6.0 ErrorResponse rewording). No property restores it; only a custom ErrorAttributes would. Status 415, error, path and timestamp are unchanged."
+    "reason": "Spring 6 HttpMediaTypeNotSupportedException reads \"Content-Type '...' is not supported.\" instead of \"Content type '...' not supported\" (Spring 6.0 ErrorResponse rewording). No property restores it; only a custom ErrorAttributes would. Status 415, error, path and timestamp are unchanged.",
+    "change": "Spring Framework 6.0: HttpMediaTypeNotSupportedException became an ErrorResponse and its message was reworded to \"Content-Type '<type>' is not supported.\"."
   },
   {
     "field": "response.body.message",
     "cases": [
       "34-post-malformed-json.json"
     ],
+    "status": 400,
     "from": "JSON parse error: Unexpected end-of-input within/between Object entries; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected end-of-input within/between Object entries\n at [Source: (PushbackInputStream); line: 1, column: 37]",
     "to": "JSON parse error: Unexpected end-of-input within/between Object entries",
-    "reason": "Spring 6 no longer appends \"; nested exception is com.fasterxml.jackson.core.JsonParseException: ...\" (with the Jackson source and column) to HttpMessageNotReadableException messages, so only the Spring prefix and the Jackson summary remain. Replaces the Boot 2.7 entry (Jackson source/column wording), which no longer matches. Open decision d-case34-wording still applies. Status 400, error, path and timestamp are unchanged."
+    "reason": "Spring 6 no longer appends \"; nested exception is com.fasterxml.jackson.core.JsonParseException: ...\" (with the Jackson source and column) to HttpMessageNotReadableException messages, so only the Spring prefix and the Jackson summary remain. Replaces the Boot 2.7 entry (Jackson source/column wording), which no longer matches. Open decision d-case34-wording still applies. Status 400, error, path and timestamp are unchanged.",
+    "change": "Spring Framework 6.0: NestedRuntimeException.getMessage() no longer appends \"; nested exception is <cause>\", so the Jackson JsonParseException text (with source and column) is dropped from the HttpMessageNotReadableException message.",
+    "decision": "d-case34-wording (accept vs rewrite) is open for Matthew; recorded as accepted pending his pick."
   }
 ]

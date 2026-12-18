@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop-visits/SV-24031"
+  },
+  "response": {
+    "body": {
+      "engineModel": "GE90-115B",
+      "esn": "ESN-904377",
+      "id": "SV-24031",
+      "operator": "Fabrikam Cargo",
+      "quoteUsd": 9280000,
+      "tatDays": 96,
+      "workscope": "Full overhaul"
+    },
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}
