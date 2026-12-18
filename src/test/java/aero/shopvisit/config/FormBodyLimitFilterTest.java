@@ -84,7 +84,6 @@ class FormBodyLimitFilterTest {
             }
         };
         chunked.setContentType(FORM);
-        chunked.addHeader("Transfer-Encoding", "chunked");
         chunked.setContent(bytes(LIMIT));
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockFilterChain chain = new MockFilterChain();
@@ -96,6 +95,20 @@ class FormBodyLimitFilterTest {
         filter.doFilter(chunked, response, chain);
         assertThat(response.getStatus()).isEqualTo(411);
         assertThat(chain.getRequest()).isNull();
+    }
+
+    @Test
+    void capsFormsWhateverTheirMediaTypeParameters() throws Exception {
+        for (String contentType : Arrays.asList("Application/X-WWW-Form-Urlencoded ; charset=x-unknown", FORM + ";=")) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            MockHttpServletRequest request = new MockHttpServletRequest("POST", "/shop-visits/SV-24017");
+            request.addHeader("Content-Type", contentType);
+            request.setContent(bytes(LIMIT + 1));
+
+            filter.doFilter(request, response, new MockFilterChain());
+
+            assertThat(response.getStatus()).isEqualTo(413);
+        }
     }
 
     @Test

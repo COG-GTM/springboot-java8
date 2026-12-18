@@ -1,8 +1,6 @@
 package aero.shopvisit.config;
 
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -26,7 +24,8 @@ import java.util.Set;
  * into DELETE. Spring's FormContentFilter reads PUT/PATCH/DELETE bodies into memory without a limit, so
  * those are read here from a bounded copy. POST forms must declare a Content-Length (browsers always do),
  * so neither Tomcat's parameter parsing nor FormContentFilter can read more than the cap. Bodies over the
- * cap get 413; chunked form POSTs get 411.
+ * cap get 413; form POSTs without a Content-Length get 411. Forms are matched the way Tomcat matches them:
+ * by media type alone, ignoring parameters such as charset.
  */
 public class FormBodyLimitFilter extends OncePerRequestFilter {
 
@@ -43,14 +42,13 @@ public class FormBodyLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        if (!FORM_METHODS.contains(request.getMethod()) || request.getContentType() == null) {
+        String contentType = request.getContentType();
+        if (!FORM_METHODS.contains(request.getMethod()) || contentType == null) {
             return true;
         }
-        try {
-            return !MediaType.APPLICATION_FORM_URLENCODED.includes(MediaType.parseMediaType(request.getContentType()));
-        } catch (InvalidMediaTypeException ex) {
-            return true;
-        }
+        int semicolon = contentType.indexOf(';');
+        String mediaType = (semicolon < 0 ? contentType : contentType.substring(0, semicolon)).trim();
+        return !MediaType.APPLICATION_FORM_URLENCODED_VALUE.equalsIgnoreCase(mediaType);
     }
 
     @Override
@@ -61,7 +59,7 @@ public class FormBodyLimitFilter extends OncePerRequestFilter {
             return;
         }
         if ("POST".equals(request.getMethod())) {
-            if (request.getHeader(HttpHeaders.TRANSFER_ENCODING) != null) {
+            if (request.getContentLengthLong() < 0) {
                 response.sendError(HttpStatus.LENGTH_REQUIRED.value(), "Form POSTs must declare a Content-Length");
             } else {
                 chain.doFilter(request, response);
