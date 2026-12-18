@@ -28,5 +28,7 @@
   {"name": "27-unknown-path", "method": "GET", "path": "/no/such/path"},
   {"name": "28-static-index", "method": "GET", "path": "/index.html"},
   {"name": "29-topic-list-json-accept", "method": "GET", "path": "/topic", "headers": {"Accept": "application/json"}},
-  {"name": "30-root-html-accept", "method": "GET", "path": "/", "headers": {"Accept": "text/html"}}
+  {"name": "30-root-html-accept", "method": "GET", "path": "/", "headers": {"Accept": "text/html"}},
+  {"name": "31-form-method-override-delete", "method": "POST", "path": "/topic/java", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "body": "_method=DELETE"},
+  {"name": "32-topic-list-after-form-delete", "method": "GET", "path": "/topic"}
 ]

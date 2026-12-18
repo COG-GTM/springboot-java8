@@ -21,9 +21,10 @@
 3. **`javax` -> `jakarta`.** The app has no direct `javax.*` imports; the Servlet/Tomcat stack moves to `jakarta.*` through the Boot 3 starters.
 4. **Trailing-slash matching removed in Spring Framework 6.** `GET /topic/` returned the list on Boot 2.0; `hello.config.WebConfig` turns `setUseTrailingSlashMatch(true)` back on so existing clients keep working.
 5. **Error messages hidden by default since Boot 2.3.** `server.error.include-message=always` (`src/main/resources/application.properties`) keeps the `message` field the Java 8 build returned.
-6. **Deprecated JDBC API.** `JdbcTemplate.query(sql, Object[], RowMapper)` replaced with the varargs form; `Collectors.toList()` with `Stream.toList()`.
-7. **Test APIs.** `@MockBean` (deprecated in Boot 3.4) replaced with `@MockitoBean`; `SpringExtension` registration dropped (implied by the Boot test annotations).
-8. **Removed** `spring-boot-properties-migrator` (only useful during a 1.x -> 2.x move).
+6. **`_method` form override off by default since Boot 2.2.** `spring.mvc.hiddenmethod.filter.enabled=true` keeps POST forms with `_method=PUT|DELETE` working as in the Java 8 build (parity cases 31-32).
+7. **Deprecated JDBC API.** `JdbcTemplate.query(sql, Object[], RowMapper)` replaced with the varargs form; `Collectors.toList()` with `Stream.toList()`.
+8. **Test APIs.** `@MockBean` (deprecated in Boot 3.4) replaced with `@MockitoBean`; `SpringExtension` registration dropped (implied by the Boot test annotations).
+9. **Removed** `spring-boot-properties-migrator` (only useful during a 1.x -> 2.x move).
 
 No Spring Security or Spring Data modules are used by this application, so none were added.
 
@@ -31,14 +32,14 @@ No Spring Security or Spring Data modules are used by this application, so none 
 
 | Build | JDK / Maven | Unit tests | Integration tests | Endpoints compared | Unexplained mismatches |
 |---|---|---|---|---|---|
-| Before: Boot 2.0.2 | JDK 8 / Maven 3.6.3 | 43/43 pass | 15/15 pass | 30 requests + startup | baseline |
-| After: Boot 3.5.16 | JDK 21 / Maven 3.9.9 | 43/43 pass | 15/15 pass | 30 requests + startup | 0 |
+| Before: Boot 2.0.2 | JDK 8 / Maven 3.6.3 | 43/43 pass | 15/15 pass | 32 requests + startup | baseline |
+| After: Boot 3.5.16 | JDK 21 / Maven 3.9.9 | 43/43 pass | 15/15 pass | 32 requests + startup | 0 |
 
 The same 58 tests (no test removed, disabled or skipped) ran on both stacks. The Gradle build (`./gradlew build`, JDK 21) also passes.
 
 **HTTP parity harness** (`parity/`): `capture.py` starts the jar with a local synthetic quote stub, replays `parity/cases.json` (CRUD, filters, sort, string/file/date reports, error paths, static content), and stores status, media type, charset and normalized body per request. `compare.py` diffs two captures field by field.
 
-Result: 31 cases, 10 identical, 21 with documented differences only (`parity/accepted-differences.json`), 0 unexplained:
+Result: 33 cases, 11 identical, 22 with documented differences only (`parity/accepted-differences.json`), 0 unexplained:
 
 - **`charset`**: Spring 5.2+ sends `application/json` without `;charset=UTF-8` (JSON is always UTF-8 per RFC 8259). Media type and body unchanged. 18 cases.
 - **Framework error wording** for 3 error responses (bad path variable, unsupported media type, unknown path) and the 406 Whitelabel page for an HTML client on `/`. Status, `error` and `path` fields unchanged.
