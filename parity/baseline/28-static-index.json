@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/index.html"
+  },
+  "response": {
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Title</title>\n</head>\n<body>\n\n</body>\n</html>",
+    "charset": null,
+    "mediaType": "text/html",
+    "status": 200
+  }
+}

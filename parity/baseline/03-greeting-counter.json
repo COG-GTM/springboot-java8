@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/"
+  },
+  "response": {
+    "body": {
+      "content": "Hello, World!",
+      "id": 3
+    },
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

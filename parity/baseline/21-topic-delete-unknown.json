@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/topic/missing"
+  },
+  "response": {
+    "body": "",
+    "charset": null,
+    "mediaType": "",
+    "status": 200
+  }
+}

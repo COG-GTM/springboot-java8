@@ -1,0 +1,17 @@
+{
+  "request": {
+    "json": {
+      "id": "missing",
+      "subjectDescription": "y",
+      "subjectName": "x"
+    },
+    "method": "PUT",
+    "path": "/topic/missing"
+  },
+  "response": {
+    "body": "",
+    "charset": null,
+    "mediaType": "",
+    "status": 200
+  }
+}

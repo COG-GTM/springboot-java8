@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/topic/kotlin"
+  },
+  "response": {
+    "body": "",
+    "charset": null,
+    "mediaType": "",
+    "status": 200
+  }
+}

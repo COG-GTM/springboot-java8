@@ -1,0 +1,7 @@
+{
+  "customerRowsLogged": 2,
+  "quoteLogged": true,
+  "quoteStubHits": [
+    "/api/random"
+  ]
+}

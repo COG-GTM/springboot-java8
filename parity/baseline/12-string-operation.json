@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/topic/string/operation"
+  },
+  "response": {
+    "body": "Joining All String ID's with JOIN method: spring:java:javascript-------------Get all ID characters, select distict and sort with ID=   :acgijnprstv-------------Split All Id With Colon,Select ID With \"Java\" Keyword, Then Sort Then Join java:javascript-------------Return All ID having character 'g' in it:  [spring]",
+    "charset": "UTF-8",
+    "mediaType": "text/plain",
+    "status": 200
+  }
+}

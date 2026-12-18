@@ -1,0 +1,17 @@
+{
+  "request": {
+    "json": {
+      "id": "kotlin",
+      "subjectDescription": "Kotlin 2 Description",
+      "subjectName": "Kotlin 2"
+    },
+    "method": "PUT",
+    "path": "/topic/kotlin"
+  },
+  "response": {
+    "body": "",
+    "charset": null,
+    "mediaType": "",
+    "status": 200
+  }
+}

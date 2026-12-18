@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/datetime"
+  },
+  "response": {
+    "body": "Greetings from Spring Boot! ----------------------Datetime now is <datetime>----------------------Datetime tomorrow will be <datetime>----------------------Datetime of previous month was <datetime>----------------------Is this a leap year ?  <bool>----------------------Default system zone id   Etc/UTC-------------------Time in California: <datetime>[Canada/Central]",
+    "charset": "UTF-8",
+    "mediaType": "text/plain",
+    "status": 200
+  }
+}

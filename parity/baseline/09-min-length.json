@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/topic/minimum/length/4"
+  },
+  "response": {
+    "body": [
+      {
+        "id": "spring",
+        "subjectDescription": "Spring Framework Description",
+        "subjectName": "Spring Framework"
+      },
+      {
+        "id": "javascript",
+        "subjectDescription": "javascript Framework Description",
+        "subjectName": "javascript Framework"
+      }
+    ],
+    "charset": "UTF-8",
+    "mediaType": "application/json",
+    "status": 200
+  }
+}
