@@ -16,6 +16,7 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
@@ -34,12 +35,11 @@ public class Application implements CommandLineRunner {
         for (String beanName : beanNames) {
             System.out.println(beanName);
         }
-
-        RestTemplate restTemplate =  new RestTemplate();
-        Quote quote = restTemplate.getForObject("http://gturnquist-quoters.cfapps.io/api/random", Quote.class);
-        log.info(quote.toString());
     }
 
+
+    @org.springframework.beans.factory.annotation.Value("${quoter.url:http://gturnquist-quoters.cfapps.io/api/random}")
+    String quoterUrl;
 
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) {
@@ -49,9 +49,12 @@ public class Application implements CommandLineRunner {
     @Bean
     public CommandLineRunner run(RestTemplate restTemplate) throws Exception {
         return args -> {
-            Quote quote = restTemplate.getForObject(
-                    "http://gturnquist-quoters.cfapps.io/api/random", Quote.class);
-            log.info(quote.toString());
+            try {
+                Quote quote = restTemplate.getForObject(quoterUrl, Quote.class);
+                log.info("Fetched quote: {}", quote);
+            } catch (RestClientException e) {
+                log.warn("Quote service unavailable at {}: {}", quoterUrl, e.getMessage());
+            }
         };
     }
 
@@ -66,8 +69,8 @@ public class Application implements CommandLineRunner {
         jdbcTemplate.execute("DROP TABLE customers IF EXISTS");
         jdbcTemplate.execute("CREATE TABLE customers(id SERIAL, first_name VARCHAR(255), last_name VARCHAR(255))");
 
-        // Split up the array of whole names into an array of first/last names
-        List<Object[]> splitUpNames = Arrays.asList("John Woo", "Jeff Dean", "Josh Bloch", "Josh Long")
+        // Split up the array of whole names into an array of first/last names (synthetic sample data)
+        List<Object[]> splitUpNames = Arrays.asList("Sam Fixture", "Alex Placeholder", "Sam Mockford", "Jordan Sample")
                 .stream()
                 .map(name -> name.split(" "))
                 .collect(Collectors.toList());
@@ -79,7 +82,7 @@ public class Application implements CommandLineRunner {
 
         log.info("Querying for customer records by first name");
         jdbcTemplate.query(
-                "SELECT id, first_name, last_name FROM customers WHERE first_name = ?", new Object[]{"Josh"},
+                "SELECT id, first_name, last_name FROM customers WHERE first_name = ?", new Object[]{"Sam"},
                 (rs, rowNum) -> new Customer(rs.getLong("id"), rs.getString("first_name"), rs.getString("last_name"))
         ).forEach(customer -> log.info("Found customer id={}", customer.getId()));
 

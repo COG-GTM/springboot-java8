@@ -6,4 +6,4 @@ file
 my
 name
 is
-print Rehman
+print Synthetic
