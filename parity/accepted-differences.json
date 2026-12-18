@@ -16,5 +16,14 @@
       "27-unknown-path.json"
     ],
     "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is', 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
+  },
+  {
+    "field": "response.body",
+    "from": "<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p><div id='created'><timestamp></div><div>There was an unexpected error (type=Not Acceptable, status=406).</div><div>Could not find acceptable representation</div></body></html>",
+    "to": "<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p><div id='created'><timestamp></div><div>There was an unexpected error (type=Not Acceptable, status=406).</div><div>Acceptable representations: [application/json, application/*+json].</div></body></html>",
+    "cases": [
+      "30-root-html-accept.json"
+    ],
+    "reason": "Both stacks return 406 text/html for an HTML client on / (the greeting is JSON only); Spring Framework 6 words the Whitelabel detail line differently."
   }
 ]

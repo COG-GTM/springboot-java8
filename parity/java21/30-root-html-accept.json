@@ -1,0 +1,15 @@
+{
+  "request": {
+    "headers": {
+      "Accept": "text/html"
+    },
+    "method": "GET",
+    "path": "/"
+  },
+  "response": {
+    "body": "<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p><div id='created'><timestamp></div><div>There was an unexpected error (type=Not Acceptable, status=406).</div><div>Acceptable representations: [application/json, application/*+json].</div></body></html>",
+    "charset": "UTF-8",
+    "mediaType": "text/html",
+    "status": 406
+  }
+}

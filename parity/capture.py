@@ -66,6 +66,7 @@ def normalize(status, content_type, raw):
         body = normalize_json(json.loads(text))
     else:
         text = ISO_DT.sub("<datetime>", text)
+        text = re.sub(r"<div id='created'>[^<]*</div>", "<div id='created'><timestamp></div>", text)
         text = re.sub(r"leap year \?  (true|false)", "leap year ?  <bool>", text)
         body = text
     return {"status": status, "mediaType": media_type, "charset": charset, "body": body}

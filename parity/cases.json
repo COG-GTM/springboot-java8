@@ -27,5 +27,6 @@
   {"name": "26-post-text-plain", "method": "POST", "path": "/topic", "body": "kotlin", "headers": {"Content-Type": "text/plain"}},
   {"name": "27-unknown-path", "method": "GET", "path": "/no/such/path"},
   {"name": "28-static-index", "method": "GET", "path": "/index.html"},
-  {"name": "29-static-root-html-accept", "method": "GET", "path": "/topic", "headers": {"Accept": "application/json"}}
+  {"name": "29-topic-list-json-accept", "method": "GET", "path": "/topic", "headers": {"Accept": "application/json"}},
+  {"name": "30-root-html-accept", "method": "GET", "path": "/", "headers": {"Accept": "text/html"}}
 ]
