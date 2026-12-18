@@ -11,13 +11,12 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.filter.OrderedHiddenHttpMethodFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.Ordered;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.filter.UrlHandlerFilter;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.charset.StandardCharsets;
@@ -29,6 +28,17 @@ import java.util.Map;
  */
 @Configuration
 public class LegacyHttpBehaviourConfig implements WebMvcConfigurer {
+
+    /**
+     * Spring 6 no longer matches {@code /shop-visits/} to {@code /shop-visits} (decision d-trailing-slash).
+     * Matching after MVC's own path cleanup keeps Boot 2.0's {@code /shop-visits//} and {@code /shop-visits/;v=1} too,
+     * which a filter in front of MVC misses. Deprecated in Spring 6.0, still honoured in 6.2; revisit on Spring 7.
+     */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void configurePathMatch(PathMatchConfigurer configurer) {
+        configurer.setUseTrailingSlashMatch(true);
+    }
 
     /** Spring 5.2+ writes plain {@code application/json}; Boot 2.0 clients received {@code charset=UTF-8}. */
     @Override
@@ -59,18 +69,6 @@ public class LegacyHttpBehaviourConfig implements WebMvcConfigurer {
         FilterRegistrationBean<FormBodyLimitFilter> registration =
                 new FilterRegistrationBean<>(new FormBodyLimitFilter(maxSize.toBytes()));
         registration.setOrder(OrderedHiddenHttpMethodFilter.DEFAULT_ORDER - 50);
-        return registration;
-    }
-
-    /**
-     * Spring 6 no longer matches {@code /shop-visits/} to {@code /shop-visits} (decision d-trailing-slash).
-     * Strips one trailing slash before routing, for every route and method, as Boot 2.0 matched them.
-     */
-    @Bean
-    public FilterRegistrationBean<UrlHandlerFilter> trailingSlashFilter() {
-        FilterRegistrationBean<UrlHandlerFilter> registration =
-                new FilterRegistrationBean<>(UrlHandlerFilter.trailingSlashHandler("/**").wrapRequest().build());
-        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
         return registration;
     }
 

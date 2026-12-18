@@ -76,7 +76,14 @@ class LegacyHttpBehaviourIT {
     }
 
     @Test
-    void trailingSlashRoutesLikeBoot20OnEveryMapping() {
+    void trailingSlashRoutesLikeBoot20OnEveryMapping() throws Exception {
+        for (String path : new String[] {"/shop-visits//", "/shop-visits/;v=1"}) {
+            URI uri = URI.create("http://localhost:" + port + path);
+            HttpResponse<String> response = client.send(HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as(path).isEqualTo(200);
+            assertThat(response.body()).as(path).startsWith("[{\"id\":\"SV-24017\"");
+        }
+
         ResponseEntity<String> item = http.getForEntity("/shop-visits/SV-24031/", String.class);
         assertThat(item.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(item.getBody()).contains("\"engineModel\":\"GE90-115B\"");
