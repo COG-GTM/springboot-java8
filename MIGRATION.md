@@ -71,8 +71,9 @@ Accepted differences (`parity/accepted-differences.json`):
 ## Reproduce
 
 ```bash
-# Before: JDK 8 on the base branch
-git worktree add /tmp/java8-base turbine/java8-base
+# Before: JDK 8 on the base commit this branch was migrated from (the one parity/baseline was captured on)
+git fetch origin turbine/java8-base
+git worktree add --detach /tmp/java8-base "$(git merge-base HEAD FETCH_HEAD)"
 (cd /tmp/java8-base && JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 mvn -B clean verify)
 python3 parity/capture.py --java /usr/lib/jvm/java-8-openjdk-amd64/bin/java --jar /tmp/java8-base/target/shop-visit-quoting-0.1.0.jar --out parity/baseline
 
