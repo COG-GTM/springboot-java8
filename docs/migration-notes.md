@@ -88,7 +88,7 @@ H-numbers refer to the verdict table above.
 | 33-quote-summary-after-changes | GET `/reports/quote-summary` | yes | yes | `body` (SV-24017 still counted) | H3 cascade | K7 |
 | 34-post-malformed-json | POST `/shop-visits` malformed JSON | yes | yes | `body.message` missing, `body.timestamp`, `charset`; wording after K1 in both | H4, H7, H8 | K1 + K3 + K4; wording: K6 (in 2.7 too) |
 
-Summary: 22 of 34 cases change on Boot 2.7 (same on 3.x, plus `05`). With K1, K3, K4, K5 and K7, the
+Summary: 24 of 34 cases change on Boot 2.7 and the same 24 on 3.x (on 3.x, `05` also changes status to 404). With K1, K3, K4, K5 and K7, the
 remaining differences are only the error `message` wording: case `34` on 2.7, and cases `11 26 27 34` on 3.x.
 
 ## Restoring knobs
