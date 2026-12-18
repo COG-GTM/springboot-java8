@@ -1,5 +1,5 @@
 # springboot-java8
-The project is made on spring boot. The project summarize the new features present in Java 8.
+The project is made on Spring Boot 3 and runs on Java 21 (migrated from Java 8 / Spring Boot 2.0, see [MIGRATION.md](MIGRATION.md)). It showcases the language features introduced in Java 8.
 It contain list of harcoded topics list. You can call the apis's with POSTMAN to add,delete,update Topic list
 In addition, it uses 
 1) Java 8 NIO methods 
@@ -17,8 +17,9 @@ In addition, it uses
 
 
 ## Getting Started
-1) Download or clone the project with link 
-(https://github.com/RehmanMuradAli/springboot-java8/)
+1) Clone this repository
+2) Build and test on JDK 21: `./mvnw -B clean verify`
+3) Run: `java -jar target/gs-spring-boot-0.1.0.jar` (optional `--quoter.url=<url>` for the startup quote lookup)
 
 ## Available API's
 
@@ -76,7 +77,7 @@ GET /datetime
 
 ### Prerequisites
 
-1) Java sdk
+1) JDK 21
 2) POSTMAN
 
 ### Installing
@@ -126,9 +127,3 @@ https://dzone.com/articles/java-8-friday-goodies-new-new
 ## Built With
 
 * [Maven](https://maven.apache.org/) - Dependency Management
-
-## Authors
-
-* **Rehman Murad Ali** 
-
-

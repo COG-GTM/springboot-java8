@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/topic/file/operation"
+  },
+  "response": {
+    "body": "---------Find all files in path and sort:    README.md; app.log; gradle; gradlew; temp.txt----------Find File in present directory which strats with \"grad\",provided maximum depth=25 and sort : gradle; gradle/wrapper; gradle/wrapper/gradle-wrapper.properties; gradlew----------Find File in present directory which strats with \"grad\",provided maximum depth=25 and sort :  with walk functiongradle; gradle/wrapper; gradle/wrapper/gradle-wrapper.properties; gradlew---------Read \"temp.txt\" file with stream functions, having \"print\" witin it:   Hello, this, is, Synthetic",
+    "charset": "UTF-8",
+    "mediaType": "text/plain",
+    "status": 200
+  }
+}

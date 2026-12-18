@@ -2,7 +2,6 @@ package hello;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import hello.model.Customer;
 import hello.model.Quote;
@@ -38,7 +37,7 @@ public class Application implements CommandLineRunner {
     }
 
 
-    @org.springframework.beans.factory.annotation.Value("${quoter.url:http://gturnquist-quoters.cfapps.io/api/random}")
+    @org.springframework.beans.factory.annotation.Value("${quoter.url:http://localhost:8089/api/random}")
     String quoterUrl;
 
     @Bean
@@ -72,8 +71,8 @@ public class Application implements CommandLineRunner {
         // Split up the array of whole names into an array of first/last names (synthetic sample data)
         List<Object[]> splitUpNames = Arrays.asList("Sam Fixture", "Alex Placeholder", "Sam Mockford", "Jordan Sample")
                 .stream()
-                .map(name -> name.split(" "))
-                .collect(Collectors.toList());
+                .map(name -> (Object[]) name.split(" "))
+                .toList();
 
         log.info("Inserting {} customer records", splitUpNames.size());
 
@@ -82,8 +81,9 @@ public class Application implements CommandLineRunner {
 
         log.info("Querying for customer records by first name");
         jdbcTemplate.query(
-                "SELECT id, first_name, last_name FROM customers WHERE first_name = ?", new Object[]{"Sam"},
-                (rs, rowNum) -> new Customer(rs.getLong("id"), rs.getString("first_name"), rs.getString("last_name"))
+                "SELECT id, first_name, last_name FROM customers WHERE first_name = ?",
+                (rs, rowNum) -> new Customer(rs.getLong("id"), rs.getString("first_name"), rs.getString("last_name")),
+                "Sam"
         ).forEach(customer -> log.info("Found customer id={}", customer.getId()));
 
     }

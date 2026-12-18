@@ -3,14 +3,13 @@ package hello.controller;
 import hello.model.Topic;
 import hello.service.TopicService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestTemplate;
 
@@ -31,7 +30,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
 @WebMvcTest(TopicController.class)
 class TopicControllerTest {
 
@@ -42,13 +40,13 @@ class TopicControllerTest {
     private MockMvc mvc;
 
     // Application's startup runners need these; the web slice does not load JDBC or the quote client.
-    @MockBean
+    @MockitoBean
     private JdbcTemplate jdbcTemplate;
 
-    @MockBean
+    @MockitoBean
     private RestTemplate restTemplate;
 
-    @MockBean
+    @MockitoBean
     private TopicService topicService;
 
     @Test
@@ -62,7 +60,7 @@ class TopicControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json("[{\"id\":\"spring\",\"subjectName\":\"Spring Framework\","
                         + "\"subjectDescription\":\"Spring Framework Description\"},"
-                        + "{\"id\":\"java\",\"subjectName\":\"Core Java\",\"subjectDescription\":\"Java Description\"}]", true));
+                        + "{\"id\":\"java\",\"subjectName\":\"Core Java\",\"subjectDescription\":\"Java Description\"}]", JsonCompareMode.STRICT));
     }
 
     @Test

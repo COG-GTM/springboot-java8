@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/topic/java"
+  },
+  "response": {
+    "body": {
+      "id": "java",
+      "subjectDescription": "Java Description",
+      "subjectName": "Core Java"
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

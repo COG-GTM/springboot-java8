@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/?name=Engineer"
+  },
+  "response": {
+    "body": {
+      "content": "Hello, Engineer!",
+      "id": 2
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

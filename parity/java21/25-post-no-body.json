@@ -1,0 +1,21 @@
+{
+  "request": {
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/topic"
+  },
+  "response": {
+    "body": {
+      "error": "Bad Request",
+      "message": "Required request body is missing: public void hello.controller.TopicController.addTopic(hello.model.Topic)",
+      "path": "/topic",
+      "status": 400,
+      "timestamp": "<masked>"
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 400
+  }
+}
