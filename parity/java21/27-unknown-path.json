@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/no/such/path"
+  },
+  "response": {
+    "body": {
+      "error": "Not Found",
+      "message": "No static resource no/such/path.",
+      "path": "/no/such/path",
+      "status": 404,
+      "timestamp": "<masked>"
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 404
+  }
+}

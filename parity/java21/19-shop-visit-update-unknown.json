@@ -1,0 +1,21 @@
+{
+  "request": {
+    "json": {
+      "engineModel": "CF34-10E",
+      "esn": "ESN-000000",
+      "id": "SV-00000",
+      "operator": "Tailspin Express",
+      "quoteUsd": 1,
+      "tatDays": 1,
+      "workscope": "Quick turn"
+    },
+    "method": "PUT",
+    "path": "/shop-visits/SV-00000"
+  },
+  "response": {
+    "body": "",
+    "charset": null,
+    "mediaType": "",
+    "status": 200
+  }
+}

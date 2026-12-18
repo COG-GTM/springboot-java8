@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/reports/shop-documents"
+  },
+  "response": {
+    "body": "Shop documents: README.md; app.log; workscope-notes.txt | Workscope files (find): workscope-notes.txt | Workscope files (walk): workscope-notes.txt | Inspection findings: HPT stage 1 blades eroded beyond limits, Combustor liner cracking within repair limits, LPT stage 3 LLP at 92% of life, Fan blade leading-edge nicks blended",
+    "charset": "UTF-8",
+    "mediaType": "text/plain",
+    "status": 200
+  }
+}

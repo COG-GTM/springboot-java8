@@ -1,0 +1,21 @@
+{
+  "request": {
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/shop-visits"
+  },
+  "response": {
+    "body": {
+      "error": "Bad Request",
+      "message": "Required request body is missing: public void aero.shopvisit.controller.ShopVisitController.addShopVisit(aero.shopvisit.model.ShopVisit)",
+      "path": "/shop-visits",
+      "status": 400,
+      "timestamp": "<masked>"
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 400
+  }
+}

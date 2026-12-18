@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "field": "response.charset",
+    "from": "UTF-8",
+    "to": null,
+    "mediaType": "application/json",
+    "cases": "*",
+    "reason": "Spring Framework 5.2+ no longer appends ;charset=UTF-8 to application/json (RFC 8259: JSON is always UTF-8). Media type and body bytes are unchanged."
+  },
+  {
+    "field": "response.body.message",
+    "requireValue": true,
+    "cases": [
+      "11-quote-above-not-a-number.json",
+      "26-post-text-plain.json",
+      "27-unknown-path.json"
+    ],
+    "reason": "Framework-generated error message wording changed in Spring Framework 6 (no 'nested exception is', 'Content-Type ... is not supported.', 'No static resource ...'). Status code, error and path are unchanged."
+  }
+]
