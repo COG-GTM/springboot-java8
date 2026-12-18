@@ -14,7 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.atLeastOnce;
@@ -61,7 +60,7 @@ class ApplicationIT {
             logger.detachAppender(appender);
         }
 
-        List<String> messages = appender.list.stream().map(ILoggingEvent::getFormattedMessage).collect(Collectors.toList());
+        List<String> messages = appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
         assertThat(messages).contains("Creating engine registry", "Registering 5 engines", "Querying engines by model");
         assertThat(messages.stream().filter(m -> m.matches("Found engine id=\\d+"))).hasSize(2);
         assertThat(String.join("\n", messages)).doesNotContain("ESN-");

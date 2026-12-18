@@ -8,9 +8,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -29,7 +27,7 @@ public class ShopVisitService {
 
     private static final String FINDING_PREFIX = "FINDING:";
 
-    private List<ShopVisit> shopVisits = new ArrayList<>(Arrays.asList(
+    private final List<ShopVisit> shopVisits = new ArrayList<>(List.of(
             new ShopVisit("SV-24017", "ESN-956201", "CFM56-7B", "Northwind Regional", "Performance restoration", 4850000L, 62),
             new ShopVisit("SV-24023", "ESN-898114", "LEAP-1A", "Contoso Air", "LLP replacement and core refresh", 6420000L, 75),
             new ShopVisit("SV-24031", "ESN-904377", "GE90-115B", "Fabrikam Cargo", "Full overhaul", 9280000L, 96),
@@ -44,7 +42,7 @@ public class ShopVisitService {
      * Stream example
      */
     public ShopVisit getShopVisit(String id) {
-        return shopVisits.stream().filter(visit -> visit.getId().equals(id)).findFirst().get();
+        return shopVisits.stream().filter(visit -> visit.getId().equals(id)).findFirst().orElseThrow();
     }
 
     public void addShopVisit(ShopVisit shopVisit) {
@@ -58,7 +56,7 @@ public class ShopVisitService {
         OptionalInt index = IntStream.range(0, shopVisits.size())
                 .filter(i -> id.equals(shopVisits.get(i).getId()))
                 .findFirst();
-        if (index.isPresent()) shopVisits.set(index.getAsInt(), shopVisit);
+        index.ifPresent(i -> shopVisits.set(i, shopVisit));
     }
 
     /**
@@ -92,7 +90,7 @@ public class ShopVisitService {
     }
 
     public String joinShopVisitIds() {
-        List<String> ids = shopVisits.stream().map(visit -> visit.getId()).collect(Collectors.toList());
+        List<String> ids = shopVisits.stream().map(ShopVisit::getId).toList();
         return String.join(":", ids);
     }
 
@@ -126,7 +124,7 @@ public class ShopVisitService {
         return shopVisits.stream()
                 .filter(visit -> llp.asPredicate().test(visit.getWorkscope()))
                 .map(ShopVisit::getId)
-                .collect(Collectors.toList())
+                .toList()
                 .toString();
     }
 
@@ -143,7 +141,7 @@ public class ShopVisitService {
      * NIO: list the shop document folder (the working directory), try-with-resources.
      */
     public String listShopDocuments() {
-        try (Stream<Path> stream = Files.list(Paths.get(""))) {
+        try (Stream<Path> stream = Files.list(Path.of(""))) {
             return stream
                     .map(String::valueOf)
                     .filter(path -> !path.startsWith("."))
@@ -155,7 +153,7 @@ public class ShopVisitService {
     }
 
     public String findWorkscopeFiles() {
-        try (Stream<Path> stream = Files.find(Paths.get(""), 25, (path, attr) ->
+        try (Stream<Path> stream = Files.find(Path.of(""), 25, (path, attr) ->
                 String.valueOf(path).startsWith("workscope"))) {
             return stream
                     .sorted()
@@ -167,7 +165,7 @@ public class ShopVisitService {
     }
 
     public String walkWorkscopeFiles() {
-        try (Stream<Path> stream = Files.walk(Paths.get(""), 5)) {
+        try (Stream<Path> stream = Files.walk(Path.of(""), 5)) {
             return stream
                     .map(String::valueOf)
                     .filter(path -> path.startsWith("workscope"))
@@ -182,7 +180,7 @@ public class ShopVisitService {
      * BufferedReader lines() stream over the inspection notes.
      */
     public String readInspectionFindings() {
-        Path path = Paths.get("workscope-notes.txt");
+        Path path = Path.of("workscope-notes.txt");
         try (BufferedReader reader = Files.newBufferedReader(path)) {
             return reader
                     .lines()

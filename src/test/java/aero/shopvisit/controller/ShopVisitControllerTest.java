@@ -13,8 +13,8 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,7 +56,7 @@ class ShopVisitControllerTest {
 
     @Test
     void listsAllShopVisits() throws Exception {
-        given(shopVisitService.getAllShopVisits()).willReturn(Arrays.asList(CFM, GE90));
+        given(shopVisitService.getAllShopVisits()).willReturn(List.of(CFM, GE90));
 
         mvc.perform(get("/shop-visits"))
                 .andExpect(status().isOk())
@@ -125,7 +125,7 @@ class ShopVisitControllerTest {
 
     @Test
     void ranksByQuoteValue() throws Exception {
-        given(shopVisitService.rankByQuoteValue()).willReturn(Arrays.asList(GE90, CFM));
+        given(shopVisitService.rankByQuoteValue()).willReturn(List.of(GE90, CFM));
 
         mvc.perform(get("/shop-visits/ranked"))
                 .andExpect(status().isOk())

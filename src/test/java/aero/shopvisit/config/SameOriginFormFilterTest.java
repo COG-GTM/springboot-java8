@@ -6,7 +6,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -43,7 +42,7 @@ class SameOriginFormFilterTest {
 
     @Test
     void passesSameOriginForms() throws Exception {
-        for (String origin : Arrays.asList("http://localhost:8080", "HTTP://LocalHost:8080")) {
+        for (String origin : List.of("http://localhost:8080", "HTTP://LocalHost:8080")) {
             assertThat(status(filter, formDelete("Origin", origin))).isEqualTo(200);
         }
     }
@@ -60,7 +59,7 @@ class SameOriginFormFilterTest {
 
     @Test
     void rejectsCrossOriginForms() throws Exception {
-        for (String origin : Arrays.asList("https://evil.example", "http://localhost:8081", "https://localhost:8080",
+        for (String origin : List.of("https://evil.example", "http://localhost:8081", "https://localhost:8080",
                 "http://localhost.evil.example:8080", "null", "not a url", "file:///etc/passwd")) {
             assertThat(status(filter, formDelete("Origin", origin))).as(origin).isEqualTo(403);
         }
@@ -96,7 +95,7 @@ class SameOriginFormFilterTest {
 
     @Test
     void refusesAMalformedConfiguredOrigin() {
-        for (String origin : Arrays.asList("ops.example", "https://ops.example/withdraw", "https://ops.example/",
+        for (String origin : List.of("ops.example", "https://ops.example/withdraw", "https://ops.example/",
                 "https://ops.example?x=1", "https://ops.example#x", "https://user@ops.example", "https://ops.example:65536")) {
             assertThatThrownBy(() -> new SameOriginFormFilter(List.of(origin)))
                     .as(origin).isInstanceOf(IllegalArgumentException.class);
