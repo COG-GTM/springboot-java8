@@ -71,6 +71,14 @@ def normalize(status, content_type, raw):
     return {"status": status, "mediaType": media_type, "charset": charset, "body": body}
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
 def request(base, case):
     headers = dict(case.get("headers", {}))
     data = None
@@ -81,7 +89,7 @@ def request(base, case):
         data = case["body"].encode()
     req = urllib.request.Request(base + case["path"], data=data, method=case["method"], headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with OPENER.open(req, timeout=30) as resp:
             return resp.status, resp.headers.get("Content-Type"), resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.headers.get("Content-Type"), e.read()
