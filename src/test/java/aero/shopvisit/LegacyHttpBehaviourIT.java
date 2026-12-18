@@ -50,6 +50,14 @@ class LegacyHttpBehaviourIT {
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    private HttpResponse<String> formPost(HttpRequest.BodyPublisher body) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/shop-visits/SV-24017"))
+                .header("Content-Type", MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+                .POST(body)
+                .build();
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
     private String shopVisitIds() {
         return Arrays.stream(http.getForObject("/shop-visits", ShopVisit[].class))
                 .map(ShopVisit::getId).collect(Collectors.joining(","));
@@ -98,6 +106,27 @@ class LegacyHttpBehaviourIT {
 
         assertThat(response.statusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE.value());
         assertThat(shopVisitIds()).isEqualTo("SV-24017,SV-24023,SV-24031,SV-24038");
+    }
+
+    @Test
+    void oversizedMethodOverrideIsRejectedWhateverTheTransport() throws Exception {
+        byte[] body = OVERSIZED_FORM.getBytes(StandardCharsets.US_ASCII);
+        HttpResponse<String> declared = formPost(HttpRequest.BodyPublishers.ofByteArray(body));
+        HttpResponse<String> chunked = formPost(HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body)));
+
+        assertThat(declared.statusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE.value());
+        assertThat(chunked.statusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE.value());
+        assertThat(shopVisitIds()).isEqualTo("SV-24017,SV-24023,SV-24031,SV-24038");
+    }
+
+    @Test
+    @DirtiesContext
+    void smallChunkedMethodOverrideStillWorks() throws Exception {
+        byte[] body = "_method=DELETE".getBytes(StandardCharsets.US_ASCII);
+        HttpResponse<String> response = formPost(HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body)));
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(shopVisitIds()).isEqualTo("SV-24023,SV-24031,SV-24038");
     }
 
     @Test

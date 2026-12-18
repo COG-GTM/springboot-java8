@@ -21,13 +21,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 /**
- * Caps form-encoded PUT, PATCH and DELETE bodies. Spring's FormContentFilter reads these bodies into
- * memory without a limit, and Tomcat's max-http-form-post-size only applies to POST. Bodies over the
- * limit are rejected with 413 before they are buffered; smaller ones are passed on from a bounded copy.
+ * Caps form-encoded POST, PUT, PATCH and DELETE bodies, including POSTs that HiddenHttpMethodFilter turns
+ * into DELETE. Spring's FormContentFilter reads PUT/PATCH/DELETE bodies into memory without a limit, so
+ * those are read here from a bounded copy. POST forms are parsed by Tomcat, bounded by
+ * server.tomcat.max-http-form-post-size, which must not exceed this limit. Bodies over it get 413.
  */
 public class FormBodyLimitFilter extends OncePerRequestFilter {
 
-    private static final Set<String> BUFFERED_METHODS = Set.of("PUT", "PATCH", "DELETE");
+    private static final Set<String> FORM_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
+
+    /** Set by Tomcat when a POST form exceeded max-http-form-post-size and its parameters were dropped. */
+    private static final String PARSE_FAILED_REASON = "org.apache.catalina.parameter_parse_failed_reason";
 
     private final int maxBytes;
 
@@ -40,7 +44,7 @@ public class FormBodyLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        if (!BUFFERED_METHODS.contains(request.getMethod()) || request.getContentType() == null) {
+        if (!FORM_METHODS.contains(request.getMethod()) || request.getContentType() == null) {
             return true;
         }
         try {
@@ -55,6 +59,15 @@ public class FormBodyLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         if (request.getContentLengthLong() > maxBytes) {
             reject(response);
+            return;
+        }
+        if ("POST".equals(request.getMethod())) {
+            request.getParameterMap();
+            if ("POST_TOO_LARGE".equals(String.valueOf(request.getAttribute(PARSE_FAILED_REASON)))) {
+                reject(response);
+            } else {
+                chain.doFilter(request, response);
+            }
             return;
         }
         byte[] body = request.getInputStream().readNBytes(maxBytes + 1);

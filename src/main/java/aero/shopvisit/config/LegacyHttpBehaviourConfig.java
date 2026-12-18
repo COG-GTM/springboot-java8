@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.autoconfigure.jackson.JacksonProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.boot.web.servlet.filter.OrderedFormContentFilter;
+import org.springframework.boot.web.servlet.filter.OrderedHiddenHttpMethodFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -44,13 +44,13 @@ public class LegacyHttpBehaviourConfig implements WebMvcConfigurer {
         };
     }
 
-    /** Runs after HiddenHttpMethodFilter and before FormContentFilter, which buffers the whole form body. */
+    /** Runs before HiddenHttpMethodFilter, so a POST carrying _method is capped as the POST it arrived as. */
     @Bean
     public FilterRegistrationBean<FormBodyLimitFilter> formBodyLimitFilter(
             @Value("${shopvisit.form-body.max-size:16KB}") DataSize maxSize) {
         FilterRegistrationBean<FormBodyLimitFilter> registration =
                 new FilterRegistrationBean<>(new FormBodyLimitFilter(maxSize.toBytes()));
-        registration.setOrder(OrderedFormContentFilter.DEFAULT_ORDER - 50);
+        registration.setOrder(OrderedHiddenHttpMethodFilter.DEFAULT_ORDER - 50);
         return registration;
     }
 }

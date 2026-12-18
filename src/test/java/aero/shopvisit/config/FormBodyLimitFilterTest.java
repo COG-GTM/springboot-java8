@@ -76,9 +76,32 @@ class FormBodyLimitFilterTest {
     }
 
     @Test
-    void leavesPostAndNonFormBodiesToTheirOwnLimits() throws Exception {
+    void rejectsAPostFormTheContainerRefusedToParse() throws Exception {
+        MockHttpServletRequest chunked = new MockHttpServletRequest("POST", "/shop-visits/SV-24017") {
+            @Override
+            public long getContentLengthLong() {
+                return -1;
+            }
+        };
+        chunked.setContentType(FORM);
+        chunked.setAttribute("org.apache.catalina.parameter_parse_failed_reason", "POST_TOO_LARGE");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request("POST", FORM, bytes(LIMIT + 1)), response, chain);
+        assertThat(response.getStatus()).isEqualTo(413);
+
+        response = new MockHttpServletResponse();
+        filter.doFilter(chunked, response, chain);
+        assertThat(response.getStatus()).isEqualTo(413);
+        assertThat(chain.getRequest()).isNull();
+    }
+
+    @Test
+    void leavesSmallPostFormsAndNonFormBodiesAlone() throws Exception {
         for (MockHttpServletRequest request : Arrays.asList(
-                request("POST", FORM, bytes(LIMIT + 1)),
+                request("POST", FORM, bytes(LIMIT)),
+                request("POST", "application/json", bytes(LIMIT + 1)),
                 request("DELETE", "application/json", bytes(LIMIT + 1)),
                 request("PUT", "not a media type", bytes(LIMIT + 1)))) {
             MockHttpServletResponse response = new MockHttpServletResponse();
