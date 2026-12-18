@@ -11,13 +11,14 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MISSING = "<missing>"
 
 
 def diff(a, b, path=""):
     if isinstance(a, dict) and isinstance(b, dict):
         out = []
         for k in sorted(set(a) | set(b)):
-            out += diff(a.get(k), b.get(k), path + "." + k if path else k)
+            out += diff(a.get(k, MISSING), b.get(k, MISSING), path + "." + k if path else k)
         return out
     if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
         out = []
