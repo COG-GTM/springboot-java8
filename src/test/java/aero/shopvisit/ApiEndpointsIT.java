@@ -93,8 +93,8 @@ class ApiEndpointsIT {
                 .containsEntry("status", 500)
                 .containsEntry("error", "Internal Server Error")
                 .containsEntry("message", "No value present")
-                .containsEntry("path", "/shop-visits/SV-00000")
-                .containsKey("timestamp");
+                .containsEntry("path", "/shop-visits/SV-00000");
+        assertThat((String) response.getBody().get("timestamp")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\+0000");
     }
 
     @Test
