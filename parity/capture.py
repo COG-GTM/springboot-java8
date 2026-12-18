@@ -112,7 +112,7 @@ def main():
     port = free_port()
     log_path = os.path.join(workdir, "app.log")
     with open(log_path, "w") as log:
-        proc = subprocess.Popen([args.java, "-jar", os.path.abspath(args.jar), "--server.port=%d" % port, "--server.address=127.0.0.1",
+        proc = subprocess.Popen([args.java, "-Duser.timezone=Etc/UTC", "-jar", os.path.abspath(args.jar), "--server.port=%d" % port, "--server.address=127.0.0.1",
                                  "--quoter.url=" + quoter_url], cwd=workdir, stdout=log, stderr=subprocess.STDOUT)
     base = "http://127.0.0.1:%d" % port
     try:
