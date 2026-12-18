@@ -2,10 +2,28 @@
   {
     "field": "response.body.message",
     "cases": [
+      "11-quote-above-not-a-number.json"
+    ],
+    "from": "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \"lots\"",
+    "to": "Method parameter 'usd': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: \"lots\"",
+    "reason": "Spring 6 MethodArgumentTypeMismatchException prefixes \"Method parameter 'usd': \" and no longer appends \"nested exception is java.lang.NumberFormatException:\" (NestedExceptionUtils stopped building nested messages in Spring 6.0). No Spring or Boot property restores the old text; only rewriting the message in a custom ErrorAttributes would. Status 400, error, path and timestamp are unchanged."
+  },
+  {
+    "field": "response.body.message",
+    "cases": [
+      "26-post-text-plain.json"
+    ],
+    "from": "Content type 'text/plain;charset=UTF-8' not supported",
+    "to": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
+    "reason": "Spring 6 HttpMediaTypeNotSupportedException reads \"Content-Type '...' is not supported.\" instead of \"Content type '...' not supported\" (Spring 6.0 ErrorResponse rewording). No property restores it; only a custom ErrorAttributes would. Status 415, error, path and timestamp are unchanged."
+  },
+  {
+    "field": "response.body.message",
+    "cases": [
       "34-post-malformed-json.json"
     ],
     "from": "JSON parse error: Unexpected end-of-input within/between Object entries; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected end-of-input within/between Object entries\n at [Source: (PushbackInputStream); line: 1, column: 37]",
-    "to": "JSON parse error: Unexpected end-of-input within/between Object entries; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected end-of-input within/between Object entries\n at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 19]",
-    "reason": "Jackson 2.13 (Boot 2.7) describes the input source as StreamUtils$NonClosingInputStream instead of PushbackInputStream and reports the real error column (19, the end of the 19-byte body) instead of 37. The text comes from Jackson's exception message, which no Spring or Jackson setting restores; only rewriting the message in a custom ErrorAttributes would. The message is still present (d-error-message) and the status, error, path and timestamp fields are unchanged."
+    "to": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "reason": "Spring 6 no longer appends \"; nested exception is com.fasterxml.jackson.core.JsonParseException: ...\" (with the Jackson source and column) to HttpMessageNotReadableException messages, so only the Spring prefix and the Jackson summary remain. Replaces the Boot 2.7 entry (Jackson source/column wording), which no longer matches. Open decision d-case34-wording still applies. Status 400, error, path and timestamp are unchanged."
   }
 ]
