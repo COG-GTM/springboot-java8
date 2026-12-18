@@ -53,4 +53,14 @@ public class LegacyHttpBehaviourConfig implements WebMvcConfigurer {
         registration.setOrder(OrderedHiddenHttpMethodFilter.DEFAULT_ORDER - 50);
         return registration;
     }
+
+    /** Runs first, before FormBodyLimitFilter and HiddenHttpMethodFilter, so a cross-origin form is refused unread. */
+    @Bean
+    public FilterRegistrationBean<SameOriginFormFilter> sameOriginFormFilter(
+            @Value("${shopvisit.allowed-origins:}") List<String> allowedOrigins) {
+        FilterRegistrationBean<SameOriginFormFilter> registration =
+                new FilterRegistrationBean<>(new SameOriginFormFilter(allowedOrigins));
+        registration.setOrder(OrderedHiddenHttpMethodFilter.DEFAULT_ORDER - 75);
+        return registration;
+    }
 }
