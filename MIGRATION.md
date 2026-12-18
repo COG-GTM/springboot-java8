@@ -64,6 +64,7 @@ python3 parity/compare.py parity/baseline parity/java21
 
 - `server.error.include-message=always` preserves the old API contract but exposes exception messages; consider switching to the Boot 3 default once clients no longer read `message`.
 - Trailing-slash matching uses an API deprecated in Spring Framework 6; plan to move clients to `/topic` and remove `WebConfig`.
+- A form POST with `_method=GET` to `/topic` listed topics on Java 8 but returns 415 now: Spring Framework 5.1+ only lets the form override set PUT, DELETE or PATCH. Restoring it needs a custom filter.
 - Behaviour kept as-is and pinned by tests (not fixed in this migration): unknown topic ids return 500, not 404; `setDate`/`setDateAndTime` take the year as the first argument.
 - Tomcat comes from the Boot 3.5.16 BOM (10.1.55); newer 10.1.x patch releases exist and can be pinned with `<tomcat.version>` if a security advisory requires it.
 - All data in the code, tests and fixtures is synthetic.
