@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,7 +35,9 @@ public class ShopVisitQuotingApplication implements CommandLineRunner {
 
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) {
-        return builder.connectTimeout(FEED_TIMEOUT)
+        // Boot 3.4+ would pick the JDK HttpClient, whose read timeout covers the whole response; keep per-read.
+        return builder.requestFactoryBuilder(ClientHttpRequestFactoryBuilder.simple())
+                .connectTimeout(FEED_TIMEOUT)
                 .readTimeout(FEED_TIMEOUT)
                 .build();
     }
