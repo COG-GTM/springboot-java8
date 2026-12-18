@@ -17,7 +17,7 @@
 ## Breaking changes resolved
 
 1. **Build did not compile the app.** `pom.xml` used `packaging=pom`; changed to `jar` (separate commit, before the migration).
-2. **Startup crashed on a dead external service.** The startup quote lookup now reads `quoter.url` (default `http://localhost:8089/api/random`) and logs a warning instead of failing when the service is unreachable.
+2. **Startup crashed on a dead external service.** The startup quote lookup now reads `quoter.url` (default `http://localhost:8089/api/random`), has 5 s connect/read timeouts, and logs a warning instead of failing when the service is unreachable.
 3. **`javax` -> `jakarta`.** The app has no direct `javax.*` imports; the Servlet/Tomcat stack moves to `jakarta.*` through the Boot 3 starters.
 4. **Trailing-slash matching removed in Spring Framework 6.** `GET /topic/` returned the list on Boot 2.0; `hello.config.WebConfig` turns `setUseTrailingSlashMatch(true)` back on so existing clients keep working.
 5. **Error messages hidden by default since Boot 2.3.** `server.error.include-message=always` (`src/main/resources/application.properties`) keeps the `message` field the Java 8 build returned.
@@ -43,6 +43,8 @@ Result: 30 cases, 10 identical, 20 with documented differences only (`parity/acc
 - **`charset`**: Spring 5.2+ sends `application/json` without `;charset=UTF-8` (JSON is always UTF-8 per RFC 8259). Media type and body unchanged. 18 cases.
 - **Framework error wording** for 3 error responses (bad path variable, unsupported media type, unknown path). Status, `error` and `path` fields unchanged.
 
+CI (`.github/workflows/build.yml`) runs `./mvnw -B clean verify` on JDK 21 and the parity comparison on every pull request.
+
 ## Reproduce
 
 ```bash
@@ -61,4 +63,5 @@ python3 parity/compare.py parity/baseline parity/java21
 - `server.error.include-message=always` preserves the old API contract but exposes exception messages; consider switching to the Boot 3 default once clients no longer read `message`.
 - Trailing-slash matching uses an API deprecated in Spring Framework 6; plan to move clients to `/topic` and remove `WebConfig`.
 - Behaviour kept as-is and pinned by tests (not fixed in this migration): unknown topic ids return 500, not 404; `setDate`/`setDateAndTime` take the year as the first argument.
+- Tomcat comes from the Boot 3.5.16 BOM (10.1.55); newer 10.1.x patch releases exist and can be pinned with `<tomcat.version>` if a security advisory requires it.
 - All data in the code, tests and fixtures is synthetic.
