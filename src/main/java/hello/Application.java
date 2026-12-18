@@ -53,7 +53,7 @@ public class Application implements CommandLineRunner {
                 Quote quote = restTemplate.getForObject(quoterUrl, Quote.class);
                 log.info("Fetched quote: {}", quote);
             } catch (RestClientException e) {
-                log.warn("Quote service unavailable at {}: {}", quoterUrl, e.getMessage());
+                log.warn("Quote service unavailable: {}", e.getClass().getSimpleName());
             }
         };
     }
