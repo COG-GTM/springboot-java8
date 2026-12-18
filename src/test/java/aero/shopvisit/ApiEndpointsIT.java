@@ -105,7 +105,8 @@ class ApiEndpointsIT {
     void unknownPathIsNotFound() {
         ResponseEntity<Map> response = http.getForEntity("/no/such/path", Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(response.getBody()).containsEntry("error", "Not Found").containsEntry("path", "/no/such/path");
+        assertThat(response.getBody()).containsEntry("error", "Not Found").containsEntry("path", "/no/such/path")
+                .containsEntry("message", "No message available");
     }
 
     @Test

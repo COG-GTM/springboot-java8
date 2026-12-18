@@ -118,6 +118,12 @@ With default settings, these existing tests are expected to fail after the upgra
 
 Build note: the pinned `maven-surefire-plugin`/`maven-failsafe-plugin` `2.22.2` cannot discover tests with the JUnit 5.12 that Boot 3.5.8 brings (`OutputDirectoryProvider not available`). Raise the pins to 3.x (3.5.2 was used here) or drop them to inherit Boot's versions.
 
+## Applied on Boot 3.5 / JDK 21 (s3.2)
+
+- `05` (K5, d-trailing-slash): Spring 6.2 `UrlHandlerFilter` with `wrapRequest()` strips one trailing slash before routing, for every route and method (not the deprecated `setUseTrailingSlashMatch`). Error bodies keep the original path (`/shop-visits/SV-00000/`).
+- `27`: a `DefaultErrorAttributes` subclass writes `No message available` when the error is `NoResourceFoundException`, as Boot 2.0's bare 404 did. Only applies while `message` is included.
+- `11`, `26`, `34`: Spring 6 wording, recorded with exact `from`/`to` in `parity/accepted-differences.json` (sign-off in s4.1; `34` still under d-case34-wording). Result: 32 identical, 3 accepted, 0 unexplained.
+
 ## Older upgrade branches
 
 `origin/chore/java17-spring-boot-2.7.18` and `origin/devin/1776110191-upgrade-java21` predate the current layout. They

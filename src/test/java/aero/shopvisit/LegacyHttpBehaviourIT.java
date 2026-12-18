@@ -76,6 +76,17 @@ class LegacyHttpBehaviourIT {
     }
 
     @Test
+    void trailingSlashRoutesLikeBoot20OnEveryMapping() {
+        ResponseEntity<String> item = http.getForEntity("/shop-visits/SV-24031/", String.class);
+        assertThat(item.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(item.getBody()).contains("\"engineModel\":\"GE90-115B\"");
+
+        ResponseEntity<String> missing = http.getForEntity("/shop-visits/SV-00000/", String.class);
+        assertThat(missing.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(missing.getBody()).contains("\"path\":\"/shop-visits/SV-00000/\"");
+    }
+
+    @Test
     @DirtiesContext
     void htmlFormCanOverrideTheMethodToDelete() {
         HttpHeaders headers = new HttpHeaders();
