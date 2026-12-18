@@ -31,5 +31,6 @@
   {"name": "30-root-html-accept", "method": "GET", "path": "/", "headers": {"Accept": "text/html"}},
   {"name": "31-form-method-override-delete", "method": "POST", "path": "/shop-visits/SV-24017", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "body": "_method=DELETE"},
   {"name": "32-shop-visit-list-after-form-delete", "method": "GET", "path": "/shop-visits"},
-  {"name": "33-quote-summary-after-changes", "method": "GET", "path": "/reports/quote-summary"}
+  {"name": "33-quote-summary-after-changes", "method": "GET", "path": "/reports/quote-summary"},
+  {"name": "34-post-malformed-json", "method": "POST", "path": "/shop-visits", "headers": {"Content-Type": "application/json"}, "body": "{\"id\": \"SV-24046\","}
 ]
