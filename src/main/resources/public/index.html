@@ -2,9 +2,151 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shop Visit Quoting | GE Aerospace</title>
+    <style>
+        :root {
+            --ink: #00003D;
+            --ink-muted: rgba(0, 0, 61, 0.62);
+            --panel: #f4f4f4;
+            --rule: #dee2e6;
+            --blue-rule: #4d8ce6;
+            --red: #c41c24;
+            --green: #127a4a;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff; }
+        header { background: var(--ink); color: #fff; }
+        .bar { max-width: 1200px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; gap: 24px; }
+        .wordmark { font-weight: 700; font-size: 22px; letter-spacing: 0.02em; }
+        .product { font-size: 14px; opacity: 0.8; border-left: 1px solid rgba(255,255,255,0.35); padding-left: 24px; }
+        nav { margin-left: auto; display: flex; gap: 24px; font-size: 14px; }
+        nav a { color: #fff; text-decoration: none; opacity: 0.85; }
+        nav a:hover { opacity: 1; text-decoration: underline; }
+        .hero { background: var(--ink); color: #fff; border-top: 1px solid rgba(255,255,255,0.12); }
+        .hero .bar { display: block; padding-top: 32px; padding-bottom: 40px; }
+        .hero h1 { margin: 0 0 8px; font-size: 40px; font-weight: 500; }
+        .hero p { margin: 0; opacity: 0.8; max-width: 720px; }
+        main { max-width: 1200px; margin: 0 auto; padding: 32px; }
+        .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+        .tile { background: var(--panel); border-radius: 4px; padding: 20px; border-top: 3px solid var(--blue-rule); }
+        .tile .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+        .tile .value { font-size: 28px; font-weight: 600; margin-top: 6px; }
+        h2 { font-size: 20px; font-weight: 600; margin: 0 0 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 32px; }
+        th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); border-bottom: 2px solid var(--ink); padding: 10px 8px; }
+        td { border-bottom: 1px solid var(--rule); padding: 12px 8px; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .pill { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 100px; background: var(--ink); color: #fff; padding: 10px 10px 10px 20px; font: inherit; font-size: 14px; cursor: pointer; }
+        .pill .arrow { width: 22px; height: 22px; border-radius: 50%; background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+        .link { background: none; border: 0; color: var(--red); cursor: pointer; font: inherit; font-size: 13px; }
+        form { background: var(--panel); border-radius: 4px; padding: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 16px; align-items: end; }
+        label { font-size: 12px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 4px; }
+        input { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); }
+        #status { font-size: 13px; color: var(--green); min-height: 18px; margin-top: 8px; }
+        footer { max-width: 1200px; margin: 0 auto; padding: 16px 32px 32px; font-size: 12px; color: var(--ink-muted); }
+    </style>
 </head>
 <body>
+<header>
+    <div class="bar">
+        <span class="wordmark">GE Aerospace</span>
+        <span class="product">Shop Visit Quoting</span>
+        <nav>
+            <a href="/shop-visits">Shop visits API</a>
+            <a href="/reports/quote-summary">Quote summary</a>
+            <a href="/reports/tat-clock">TAT clock</a>
+        </nav>
+    </div>
+</header>
+<section class="hero">
+    <div class="bar">
+        <h1>Engine workscope quotes</h1>
+        <p>Inducted engines, their workscope, quoted price and promised turnaround. Demo service with synthetic data only.</p>
+    </div>
+</section>
+<main>
+    <div class="tiles">
+        <div class="tile"><div class="label">Open shop visits</div><div class="value" id="count">-</div></div>
+        <div class="tile"><div class="label">Total quoted (USD)</div><div class="value" id="total">-</div></div>
+        <div class="tile"><div class="label">Average TAT (days)</div><div class="value" id="tat">-</div></div>
+    </div>
 
+    <h2>Shop visits</h2>
+    <table>
+        <thead>
+        <tr><th>Shop visit</th><th>ESN</th><th>Engine model</th><th>Operator</th><th>Workscope</th><th class="num">Quote (USD)</th><th class="num">TAT (days)</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+    </table>
+
+    <h2>Request a workscope quote</h2>
+    <form id="quote-form">
+        <label>Shop visit<input name="id" required placeholder="SV-24045"></label>
+        <label>ESN<input name="esn" required placeholder="ESN-900001"></label>
+        <label>Engine model<input name="engineModel" required placeholder="LEAP-1B"></label>
+        <label>Operator<input name="operator" required placeholder="Northwind Regional"></label>
+        <label>Workscope<input name="workscope" required placeholder="Performance restoration"></label>
+        <label>Quote (USD)<input name="quoteUsd" type="number" min="0" required></label>
+        <label>TAT (days)<input name="tatDays" type="number" min="1" required></label>
+        <div><button class="pill" type="submit">Add quote <span class="arrow">&rarr;</span></button></div>
+    </form>
+    <div id="status"></div>
+</main>
+<footer>Synthetic demonstration data. Not connected to any production system.</footer>
+<script>
+    var usd = new Intl.NumberFormat('en-US');
+
+    function cell(row, text, cls) {
+        var td = document.createElement('td');
+        td.textContent = text;
+        if (cls) td.className = cls;
+        row.appendChild(td);
+    }
+
+    function load() {
+        fetch('/shop-visits').then(function (r) { return r.json(); }).then(function (visits) {
+            var rows = document.getElementById('rows');
+            rows.innerHTML = '';
+            var total = 0, tat = 0;
+            visits.forEach(function (v) {
+                total += v.quoteUsd;
+                tat += v.tatDays;
+                var tr = document.createElement('tr');
+                cell(tr, v.id); cell(tr, v.esn); cell(tr, v.engineModel); cell(tr, v.operator); cell(tr, v.workscope);
+                cell(tr, usd.format(v.quoteUsd), 'num'); cell(tr, v.tatDays, 'num');
+                var td = document.createElement('td');
+                var del = document.createElement('button');
+                del.className = 'link';
+                del.textContent = 'Withdraw';
+                del.onclick = function () {
+                    fetch('/shop-visits/' + encodeURIComponent(v.id), {method: 'DELETE'}).then(load);
+                };
+                td.appendChild(del);
+                tr.appendChild(td);
+                rows.appendChild(tr);
+            });
+            document.getElementById('count').textContent = visits.length;
+            document.getElementById('total').textContent = usd.format(total);
+            document.getElementById('tat').textContent = visits.length ? (tat / visits.length).toFixed(1) : '-';
+        });
+    }
+
+    document.getElementById('quote-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var body = {
+            id: f.id.value, esn: f.esn.value, engineModel: f.engineModel.value, operator: f.operator.value,
+            workscope: f.workscope.value, quoteUsd: Number(f.quoteUsd.value), tatDays: Number(f.tatDays.value)
+        };
+        fetch('/shop-visits', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+            .then(function (r) {
+                document.getElementById('status').textContent = r.ok ? 'Quote ' + body.id + ' added.' : 'Could not add quote (' + r.status + ').';
+                if (r.ok) { f.reset(); load(); }
+            });
+    });
+
+    load();
+</script>
 </body>
 </html>
