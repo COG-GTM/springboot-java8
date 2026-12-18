@@ -36,7 +36,7 @@ def accepted(rules, case, response, field, before, after):
             continue
         if "mediaType" in rule and response.get("mediaType") != rule["mediaType"]:
             continue
-        if rule.get("requireValue") and not (isinstance(after, str) and after):
+        if rule.get("requireValue") and not (isinstance(after, str) and after and after != MISSING):
             continue
         return rule
     return None
