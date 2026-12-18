@@ -22,11 +22,15 @@ def diff(a, b, path=""):
     return [] if a == b else [(path, a, b)]
 
 
-def accepted(rules, case, field, before, after):
+def accepted(rules, case, response, field, before, after):
     for rule in rules:
         if rule["field"] != field or (rule["cases"] != "*" and case not in rule["cases"]):
             continue
         if "from" in rule and (rule["from"], rule["to"]) != (before, after):
+            continue
+        if "mediaType" in rule and response["mediaType"] != rule["mediaType"]:
+            continue
+        if rule.get("requireValue") and not after:
             continue
         return rule
     return None
@@ -41,11 +45,12 @@ def main(before_dir, after_dir):
         if not (os.path.exists(a) and os.path.exists(b)):
             unexplained.append((name, "missing on one side"))
             continue
-        diffs = diff(json.load(open(a)), json.load(open(b)))
+        after_doc = json.load(open(b))
+        diffs = diff(json.load(open(a)), after_doc)
         if not diffs:
             identical += 1
             continue
-        open_diffs = [d for d in diffs if not accepted(rules, name, *d)]
+        open_diffs = [d for d in diffs if not accepted(rules, name, after_doc["response"], *d)]
         if open_diffs:
             unexplained += [(name, "%s: %r -> %r" % d) for d in open_diffs]
         else:
