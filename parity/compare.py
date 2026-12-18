@@ -19,7 +19,12 @@ def diff(a, b, path=""):
         for k in sorted(set(a) | set(b)):
             out += diff(a.get(k), b.get(k), path + "." + k if path else k)
         return out
-    return [] if a == b else [(path, a, b)]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        out = []
+        for i, (x, y) in enumerate(zip(a, b)):
+            out += diff(x, y, "%s[%d]" % (path, i))
+        return out
+    return [] if type(a) is type(b) and a == b else [(path, a, b)]
 
 
 def accepted(rules, case, response, field, before, after):
