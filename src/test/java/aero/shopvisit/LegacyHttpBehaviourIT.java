@@ -8,6 +8,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -91,6 +92,23 @@ class LegacyHttpBehaviourIT {
         ResponseEntity<String> missing = http.getForEntity("/shop-visits/SV-00000/", String.class);
         assertThat(missing.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(missing.getBody()).contains("\"path\":\"/shop-visits/SV-00000/\"");
+    }
+
+    @Test
+    @DirtiesContext
+    void trailingSlashWritesReachTheWriteHandlers() {
+        ShopVisit added = new ShopVisit("SV-24045", "ESN-900001", "LEAP-1B", "Northwind Regional", "Performance restoration", 5100000L, 70);
+        assertThat(http.postForEntity("/shop-visits/", added, Void.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(shopVisitIds()).isEqualTo("SV-24017,SV-24023,SV-24031,SV-24038,SV-24045");
+
+        ShopVisit requoted = new ShopVisit("SV-24045", "ESN-900001", "LEAP-1B", "Northwind Regional", "LLP replacement", 6900000L, 80);
+        ResponseEntity<Void> put = http.exchange("/shop-visits/SV-24045/", HttpMethod.PUT, new HttpEntity<>(requoted), Void.class);
+        assertThat(put.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(http.getForObject("/shop-visits/SV-24045", ShopVisit.class).getQuoteUsd()).isEqualTo(6900000L);
+
+        ResponseEntity<Void> delete = http.exchange("/shop-visits/SV-24045/", HttpMethod.DELETE, null, Void.class);
+        assertThat(delete.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(shopVisitIds()).isEqualTo("SV-24017,SV-24023,SV-24031,SV-24038");
     }
 
     @Test
