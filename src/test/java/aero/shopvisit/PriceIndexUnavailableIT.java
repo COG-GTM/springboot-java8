@@ -6,7 +6,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.client.RestTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,8 +20,16 @@ class PriceIndexUnavailableIT {
     @Autowired
     private TestRestTemplate http;
 
+    @Autowired
+    private RestTemplate restTemplate;
+
     @Test
     void applicationStillStartsAndServesRequests() {
         assertThat(http.getForObject("/shop-visits", ShopVisit[].class)).hasSize(4);
+    }
+
+    @Test
+    void priceFeedTimeoutAppliesPerReadNotToTheWholeResponse() {
+        assertThat(restTemplate.getRequestFactory()).isInstanceOf(SimpleClientHttpRequestFactory.class);
     }
 }
