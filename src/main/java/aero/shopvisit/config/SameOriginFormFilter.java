@@ -91,7 +91,7 @@ public class SameOriginFormFilter extends OncePerRequestFilter {
         }
         String scheme = uri.getScheme() == null ? null : uri.getScheme().toLowerCase(Locale.ROOT);
         String host = uri.getHost();
-        if (host == null || !("http".equals(scheme) || "https".equals(scheme))) {
+        if (host == null || uri.getPort() > 65535 || !("http".equals(scheme) || "https".equals(scheme))) {
             return null;
         }
         int port = uri.getPort() >= 0 ? uri.getPort() : ("https".equals(scheme) ? 443 : 80);

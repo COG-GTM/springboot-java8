@@ -97,7 +97,7 @@ class SameOriginFormFilterTest {
     @Test
     void refusesAMalformedConfiguredOrigin() {
         for (String origin : Arrays.asList("ops.example", "https://ops.example/withdraw", "https://ops.example/",
-                "https://ops.example?x=1", "https://ops.example#x", "https://user@ops.example")) {
+                "https://ops.example?x=1", "https://ops.example#x", "https://user@ops.example", "https://ops.example:65536")) {
             assertThatThrownBy(() -> new SameOriginFormFilter(List.of(origin)))
                     .as(origin).isInstanceOf(IllegalArgumentException.class);
         }
