@@ -49,7 +49,9 @@ def free_port():
 
 def normalize_json(value):
     if isinstance(value, dict):
-        return {k: ("<masked>" if k == "timestamp" else normalize_json(v)) for k, v in sorted(value.items())}
+        # Mask the timestamp value but keep its shape, so a format change still shows up as a diff.
+        return {k: (re.sub(r"\d", "9", v) if k == "timestamp" and isinstance(v, str) else normalize_json(v))
+                for k, v in sorted(value.items())}
     if isinstance(value, list):
         return [normalize_json(v) for v in value]
     return value
