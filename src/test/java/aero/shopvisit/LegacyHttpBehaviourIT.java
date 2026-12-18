@@ -62,9 +62,12 @@ class LegacyHttpBehaviourIT {
     }
 
     @Test
-    void repeatedSlashesStillRoute() {
-        ShopVisit visit = http.getForObject("/shop-visits//SV-24031", ShopVisit.class);
-        assertThat(visit.getEngineModel()).isEqualTo("GE90-115B");
+    void repeatedSlashesStillRoute() throws Exception {
+        URI uri = URI.create("http://localhost:" + port + "/shop-visits//SV-24031");
+        HttpResponse<String> response = client.send(HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"engineModel\":\"GE90-115B\"");
     }
 
     @Test
