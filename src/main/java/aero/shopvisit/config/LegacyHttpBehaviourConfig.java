@@ -3,6 +3,7 @@ package aero.shopvisit.config;
 import com.fasterxml.jackson.databind.util.StdDateFormat;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.autoconfigure.jackson.JacksonProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.filter.OrderedFormContentFilter;
 import org.springframework.context.annotation.Bean;
@@ -30,10 +31,17 @@ public class LegacyHttpBehaviourConfig implements WebMvcConfigurer {
                 .forEach(converter -> converter.setDefaultCharset(StandardCharsets.UTF_8));
     }
 
-    /** Jackson 2.11+ writes {@code +00:00}; the error {@code timestamp} contract is {@code +0000}. */
+    /**
+     * Jackson 2.11+ writes {@code +00:00}; the error {@code timestamp} contract is {@code +0000}.
+     * An explicit {@code spring.jackson.date-format} still wins.
+     */
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer timestampWithoutOffsetColon() {
-        return builder -> builder.dateFormat(new StdDateFormat().withColonInTimeZone(false));
+    public Jackson2ObjectMapperBuilderCustomizer timestampWithoutOffsetColon(JacksonProperties jacksonProperties) {
+        return builder -> {
+            if (jacksonProperties.getDateFormat() == null) {
+                builder.dateFormat(new StdDateFormat().withColonInTimeZone(false));
+            }
+        };
     }
 
     /** Runs after HiddenHttpMethodFilter and before FormContentFilter, which buffers the whole form body. */
