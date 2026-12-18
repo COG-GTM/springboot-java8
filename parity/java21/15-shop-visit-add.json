@@ -1,0 +1,21 @@
+{
+  "request": {
+    "json": {
+      "engineModel": "LEAP-1B",
+      "esn": "ESN-900001",
+      "id": "SV-24045",
+      "operator": "Northwind Regional",
+      "quoteUsd": 5100000,
+      "tatDays": 70,
+      "workscope": "Performance restoration"
+    },
+    "method": "POST",
+    "path": "/shop-visits"
+  },
+  "response": {
+    "body": "",
+    "charset": null,
+    "mediaType": "",
+    "status": 200
+  }
+}

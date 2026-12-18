@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/greeting"
+  },
+  "response": {
+    "body": {
+      "content": "Welcome to the shop-visit quoting desk, guest.",
+      "id": 3
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 200
+  }
+}

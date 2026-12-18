@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop-visits/SV-24031.json"
+  },
+  "response": {
+    "body": {
+      "error": "Internal Server Error",
+      "message": "No value present",
+      "path": "/shop-visits/SV-24031.json",
+      "status": 500,
+      "timestamp": "9999-99-99T99:99:99.999+9999"
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 500
+  }
+}

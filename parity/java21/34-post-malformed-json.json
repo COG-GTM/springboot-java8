@@ -1,0 +1,22 @@
+{
+  "request": {
+    "body": "{\"id\": \"SV-24046\",",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/shop-visits"
+  },
+  "response": {
+    "body": {
+      "error": "Bad Request",
+      "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+      "path": "/shop-visits",
+      "status": 400,
+      "timestamp": "9999-99-99T99:99:99.999+9999"
+    },
+    "charset": null,
+    "mediaType": "application/json",
+    "status": 400
+  }
+}

@@ -4,14 +4,14 @@ A small engine workscope and shop-visit quoting service: airline engines are ind
 each shop visit carries a workscope, a quoted price and a promised turnaround (TAT). All operators,
 engine serial numbers, prices and inspection findings are synthetic demo data.
 
-Stack: Java 8, Spring Boot 2.0.2, embedded Tomcat 8.5, H2.
+Stack: Java 21, Spring Boot 3.5, embedded Tomcat 10.1, H2. See [MIGRATION.md](MIGRATION.md) for the move from Java 8 / Spring Boot 2.0.
 
 ## Build and run
 
-Requires JDK 8 and Maven 3.
+Requires JDK 21 (the Maven wrapper downloads Maven).
 
 ```
-mvn clean verify                                   # unit + integration tests
+./mvnw clean verify                                # unit + integration tests
 java -jar target/shop-visit-quoting-0.1.0.jar      # http://localhost:8080/
 ```
 
@@ -49,7 +49,7 @@ Example body:
 ## HTTP parity harness
 
 `parity/` replays `parity/cases.json` against a running jar and records status, media type,
-charset and normalized body for each request; `parity/baseline/` holds the Java 8 recording.
+charset and normalized body for each request; `parity/baseline/` holds the Java 8 recording and `parity/java21/` the Java 21 one.
 
 ```
 python3 parity/capture.py --java "$JAVA_HOME/bin/java" --jar target/shop-visit-quoting-0.1.0.jar --out parity/out
