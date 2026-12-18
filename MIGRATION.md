@@ -48,9 +48,10 @@ CI (`.github/workflows/build.yml`) runs `./mvnw -B clean verify` on JDK 21 and t
 ## Reproduce
 
 ```bash
-# Before (checkout the commit before the migration)
-JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 /usr/share/maven/bin/mvn -B clean verify
-python3 parity/capture.py --java /usr/lib/jvm/java-8-openjdk-amd64/bin/java --jar target/gs-spring-boot-0.1.0.jar --out parity/baseline
+# Before: build the pre-migration commit in a worktree, then replay the current cases against it
+git worktree add /tmp/java8-baseline e9a0117
+(cd /tmp/java8-baseline && JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 /usr/share/maven/bin/mvn -B clean verify)
+python3 parity/capture.py --java /usr/lib/jvm/java-8-openjdk-amd64/bin/java --jar /tmp/java8-baseline/target/gs-spring-boot-0.1.0.jar --out parity/baseline
 
 # After
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 mvn -B clean verify
