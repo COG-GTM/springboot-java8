@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -21,7 +20,7 @@ class ShopVisitServiceTest {
     }
 
     private static List<String> ids(List<ShopVisit> visits) {
-        return visits.stream().map(ShopVisit::getId).collect(Collectors.toList());
+        return visits.stream().map(ShopVisit::getId).toList();
     }
 
     private static ShopVisit visit(String id, long quoteUsd) {

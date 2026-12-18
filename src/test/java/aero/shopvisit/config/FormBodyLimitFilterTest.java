@@ -8,6 +8,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -99,7 +100,7 @@ class FormBodyLimitFilterTest {
 
     @Test
     void capsFormsWhateverTheirMediaTypeParameters() throws Exception {
-        for (String contentType : Arrays.asList("Application/X-WWW-Form-Urlencoded ; charset=x-unknown", FORM + ";=")) {
+        for (String contentType : List.of("Application/X-WWW-Form-Urlencoded ; charset=x-unknown", FORM + ";=")) {
             MockHttpServletResponse response = new MockHttpServletResponse();
             MockHttpServletRequest request = new MockHttpServletRequest("POST", "/shop-visits/SV-24017");
             request.addHeader("Content-Type", contentType);
@@ -113,7 +114,7 @@ class FormBodyLimitFilterTest {
 
     @Test
     void leavesSmallPostFormsAndNonFormBodiesAlone() throws Exception {
-        for (MockHttpServletRequest request : Arrays.asList(
+        for (MockHttpServletRequest request : List.of(
                 request("POST", FORM, bytes(LIMIT)),
                 request("POST", "application/json", bytes(LIMIT + 1)),
                 request("DELETE", "application/json", bytes(LIMIT + 1)),

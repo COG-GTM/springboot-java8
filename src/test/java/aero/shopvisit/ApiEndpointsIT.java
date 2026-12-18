@@ -17,7 +17,6 @@ import org.springframework.test.annotation.DirtiesContext;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,14 +24,14 @@ import static org.assertj.core.api.Assertions.assertThat;
         properties = "material.price-index.url=http://127.0.0.1:1/api/price-index")
 class ApiEndpointsIT {
 
-    private static final List<String> SEED_IDS = Arrays.asList("SV-24017", "SV-24023", "SV-24031", "SV-24038");
+    private static final List<String> SEED_IDS = List.of("SV-24017", "SV-24023", "SV-24031", "SV-24038");
 
     @Autowired
     private TestRestTemplate http;
 
     private List<String> shopVisitIds(String path) {
         ShopVisit[] visits = http.getForObject(path, ShopVisit[].class);
-        return Arrays.stream(visits).map(ShopVisit::getId).collect(Collectors.toList());
+        return Arrays.stream(visits).map(ShopVisit::getId).toList();
     }
 
     @Test
