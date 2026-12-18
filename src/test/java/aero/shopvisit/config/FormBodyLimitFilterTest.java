@@ -76,7 +76,7 @@ class FormBodyLimitFilterTest {
     }
 
     @Test
-    void rejectsAPostFormTheContainerRefusedToParse() throws Exception {
+    void rejectsOversizedAndChunkedPostForms() throws Exception {
         MockHttpServletRequest chunked = new MockHttpServletRequest("POST", "/shop-visits/SV-24017") {
             @Override
             public long getContentLengthLong() {
@@ -84,7 +84,8 @@ class FormBodyLimitFilterTest {
             }
         };
         chunked.setContentType(FORM);
-        chunked.setAttribute("org.apache.catalina.parameter_parse_failed_reason", "POST_TOO_LARGE");
+        chunked.addHeader("Transfer-Encoding", "chunked");
+        chunked.setContent(bytes(LIMIT));
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockFilterChain chain = new MockFilterChain();
 
@@ -93,7 +94,7 @@ class FormBodyLimitFilterTest {
 
         response = new MockHttpServletResponse();
         filter.doFilter(chunked, response, chain);
-        assertThat(response.getStatus()).isEqualTo(413);
+        assertThat(response.getStatus()).isEqualTo(411);
         assertThat(chain.getRequest()).isNull();
     }
 

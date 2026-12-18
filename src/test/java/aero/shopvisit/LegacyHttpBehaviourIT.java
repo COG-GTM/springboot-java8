@@ -109,24 +109,22 @@ class LegacyHttpBehaviourIT {
     }
 
     @Test
-    void oversizedMethodOverrideIsRejectedWhateverTheTransport() throws Exception {
-        byte[] body = OVERSIZED_FORM.getBytes(StandardCharsets.US_ASCII);
-        HttpResponse<String> declared = formPost(HttpRequest.BodyPublishers.ofByteArray(body));
-        HttpResponse<String> chunked = formPost(HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body)));
+    void oversizedMethodOverrideIsRejected() throws Exception {
+        HttpResponse<String> response = formPost(HttpRequest.BodyPublishers.ofString(OVERSIZED_FORM));
 
-        assertThat(declared.statusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE.value());
-        assertThat(chunked.statusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE.value());
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE.value());
         assertThat(shopVisitIds()).isEqualTo("SV-24017,SV-24023,SV-24031,SV-24038");
     }
 
     @Test
-    @DirtiesContext
-    void smallChunkedMethodOverrideStillWorks() throws Exception {
-        byte[] body = "_method=DELETE".getBytes(StandardCharsets.US_ASCII);
-        HttpResponse<String> response = formPost(HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body)));
+    void chunkedMethodOverrideMustDeclareItsLength() throws Exception {
+        for (String form : new String[] {"_method=DELETE", OVERSIZED_FORM}) {
+            byte[] body = form.getBytes(StandardCharsets.US_ASCII);
+            HttpResponse<String> response = formPost(HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body)));
 
-        assertThat(response.statusCode()).isEqualTo(HttpStatus.OK.value());
-        assertThat(shopVisitIds()).isEqualTo("SV-24023,SV-24031,SV-24038");
+            assertThat(response.statusCode()).isEqualTo(HttpStatus.LENGTH_REQUIRED.value());
+        }
+        assertThat(shopVisitIds()).isEqualTo("SV-24017,SV-24023,SV-24031,SV-24038");
     }
 
     @Test
