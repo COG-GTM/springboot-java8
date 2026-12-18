@@ -36,7 +36,7 @@ public class SameOriginFormFilter extends OncePerRequestFilter {
                 .filter(origin -> !origin.isEmpty())
                 .map(origin -> {
                     String normalized = originOf(origin);
-                    if (normalized == null) {
+                    if (normalized == null || !origin.matches("(?i)https?://[^/?#@]+")) {
                         throw new IllegalArgumentException("Not an http(s) origin in shopvisit.allowed-origins: " + origin);
                     }
                     return normalized;
